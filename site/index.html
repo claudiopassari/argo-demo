@@ -2614,6 +2614,32 @@ body:has(.ops) header {
  html:fullscreen h1{font-size:20px;margin:4px 0}
 }
 @media print{#fullscreen:not([hidden]),#screenNotice{display:none}}
+.sessionActions,.mailContacts,.batchIds{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mailContacts button,.sessionActions button{font-size:13px;padding:8px}
+.batchIds strong{font-size:24px;background:#e4f6f2;color:#035b52;border-radius:8px;padding:10px}
+.deskNote,.verifyMail,.missing{display:block;color:#734311;background:#fff2dc;border-radius:9px;padding:10px;margin:9px 0;line-height:1.45}
+#edit label.verifyMail{display:flex;align-items:flex-start;gap:10px;font-weight:600}
+#edit .verifyMail input{width:20px;min-width:20px;height:20px;margin:1px}
+.permissions{padding:10px 0}
+.permissions h3{margin:8px 0}
+@media(min-width:740px) and (max-width:850px) and (orientation:landscape){
+ .flowGrid,.flowGrid.outbound{display:grid;grid-template-columns:235px minmax(0,1fr);gap:10px}
+ .flowGrid.outbound{grid-template-columns:minmax(0,1fr) 235px}
+ .flowGrid .logBox{order:initial}
+ .ops section{padding:10px}
+ .ops .kinds{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ops .kinds button{font-size:13px;padding:5px;min-height:60px}
+}
+.urg1{color:#8e5307}.urg2{color:#a42e1e}
+.slips section{padding:12px;border:1px dashed #748899;background:white;overflow-wrap:anywhere;box-shadow:none;border-radius:0;margin:0}
+#slipPreview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ body:has(#notice){padding:0;margin:0}
+ #notice.slips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;padding:0}
+ #notice.slips section{padding:6mm;min-height:84mm;box-sizing:border-box;break-inside:avoid}
+ #notice h2{font-size:16pt;margin:3mm 0}
+}
 </style>
 <style>
 #demoBar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#e2f5ef;color:#07584e;padding:5px 12px;font:600 13px system-ui;border-radius:10px;margin-bottom:8px}
@@ -2901,9 +2927,9 @@ function argoFixture() {
 }
 
 async function initializePreview() {
-  document.getElementById("mode").textContent = "Prova · 0.9.1";
+  document.getElementById("mode").textContent = "Prova · 0.10.0";
   document.getElementById("note").textContent =
-    "Archivio locale · 0.9.1. Le copie locali si perdono se cancelli i dati del browser.";
+    "Archivio locale · 0.10.0. Le copie locali si perdono se cancelli i dati del browser.";
 
   const uid = newId;
   const db = await new Promise((ok, fail) => {
@@ -3680,6 +3706,8 @@ async function action(a, id) {
     if (a === "tab" && +id === 2) return;
     if (a === "live")
         return changeLive(id);
+    if (a === "desk")
+        return deskAction(id);
     if (a === "nine")
         return actionNine(id, copy(data));
     if (a === "mass")
@@ -4629,7 +4657,8 @@ function showPerson(id) {
         (!data.members.some((m) => m.p === id && active(m))
             ? btn("nine", "user-plus", "Associa a un nucleo", "again/" + id)
             : "") +
-        personCard(p));
+        personCard(p) +
+        mandatePanel(id));
 }
 function showHouse(id, selected = "") {
     const g = group(id), ms = data.members.filter((m) => m.h === id).sort((a, b) => a.rank - b.rank);
@@ -6598,10 +6627,11 @@ function parcelPanel(g) {
             p.no +
             "</b> " +
             esc(p.kind) +
+            (p.addressee ? " · " + esc(p.addressee) : "") +
             "</label><span>" +
             icon("map-pin") +
             " " +
-            esc(p.place) +
+            esc(whereIs(p)) +
             "</span><small>" +
             when(p.received) +
             " · Avvisi " +
@@ -6641,14 +6671,23 @@ function parcelPanel(g) {
             " · " +
             when(p.end) +
             " · " +
-            esc(p.place) +
+            esc(whereIs(p)) +
             " · " +
-            esc([p.originalName, p.originalAddress, p.operator]
+            esc([
+                p.originalName,
+                p.originalAddress,
+                p.addressee,
+                p.tracking,
+                p.collector,
+                p.operator,
+            ]
                 .filter(Boolean)
                 .join(" · ")) +
             "</small><small>Avvisi · " +
             (p.notices.map(when).join(", ") || "Nessuno") +
-            "</small></div>")
+            "</small>" +
+            fb("inspect/" + p.id, "search", "Dettaglio") +
+            "</div>")
             .join("") || "<small>Nessuna operazione conclusa.</small>") +
         "</details></div>");
 }
@@ -6664,79 +6703,36 @@ editor.addEventListener("input", (e) => {
 });
 async function parcelAction(key) {
     const [op, h, ...ids] = key.split("/"), d = copy(data), g = d.groups.find((t) => t.id === h);
-    const ps = (g.parcels ??= []), now = new Date().toISOString();
+    const ps = g.parcels || [];
     const marked = Array.from(editor.querySelectorAll("input[name=parcel]:checked"), (t) => t.value);
     const chosen = ps.filter((p) => !p.end && (ids.length ? ids : marked).includes(p.id));
-    const name = esc(gname(g)), summary = "<p><b>" +
-        name +
-        "</b> · " +
-        chosen.map((p) => "#" + p.no).join(", ") +
-        "</p>";
-    if (op === "add") {
-        modal("Ricezione · " + gname(g), select("size", "Tipo", choices(parcelTypes), "Medio") +
-            input("where", "Ubicazione", "Da smistare") +
-            input("quantity", "Quantità", "1", "number"), "parcel", "Registra", "save/" + h);
+    if (op === "add" || op === "take") {
+        if (g.closed)
+            throw Error("Nucleo chiuso.");
+        if (op === "take" && !chosen.length)
+            throw Error("Seleziona almeno un collo.");
+        if (tab === 4 && dirtyLive())
+            throw Error("Salva prima le modifiche agli edifici.");
+        editor.close();
+        outbound = op === "take";
+        switchTab(5);
+        who = h;
+        lastTicket = "";
+        if (outbound)
+            for (const p of chosen)
+                pile.add(p.id);
+        paintFlow();
         return;
     }
-    if (op === "save") {
-        let n = d.groups
-            .flatMap((t) => t.parcels || [])
-            .reduce((max, p) => Math.max(max, p.no), d.progressive || 0);
-        const q = Number(val("quantity"));
-        if (!Number.isInteger(q) || q < 1 || q > 100)
-            throw Error("Indica una quantità da 1 a 100.");
-        for (let i = 0; i < q; i++)
-            ps.unshift({
-                id: newId(),
-                no: ++n,
-                kind: val("size"),
-                place: val("where") || "Da smistare",
-                received: now,
-                operator: d.operator || "",
-                notices: [],
-            });
-    }
-    else {
-        if (!chosen.length)
-            throw Error("Seleziona almeno un pacco.");
-        if (op === "take" || op === "void") {
-            modal(op === "take" ? "Conferma ritiro" : "Annulla registrazione", summary + input("operator", "Operatore · facoltativo"), "parcel", "Conferma", (op === "take" ? "done" : "cancel") +
-                "/" +
-                h +
-                "/" +
-                chosen.map((t) => t.id).join("/"));
-            return;
-        }
-        if (op === "print") {
-            const notice = document.createElement("div");
-            notice.id = "notice";
-            notice.innerHTML =
-                "<h2>Avviso di ritiro</h2>" +
-                    summary +
-                    "<p>La invitiamo a ritirare in portineria i colli in giacenza.</p>" +
-                    esc(when(now));
-            editor.close();
-            document.body.appendChild(notice);
-            window.print();
-            notice.remove();
-            modal("Avviso di ritiro", summary + "<p>Registra l’avviso solo se la stampa è riuscita.</p>", "parcel", "Registra avviso", "notice/" + h + "/" + chosen.map((p) => p.id).join("/"));
-            return;
-        }
+    if (!chosen.length)
+        throw Error("Seleziona almeno un collo.");
+    if (op === "print") {
+        editor.close();
+        clearPick();
         for (const p of chosen)
-            if (op === "notice")
-                p.notices.push(now);
-            else {
-                p.end = now;
-                p.result = op === "done" ? "Ritirato" : "Annullato";
-                p.operator = val("operator") || d.operator || "Operatore non indicato";
-            }
+            pile.add(p.id);
+        return flowAction("notice");
     }
-    if (op === "save")
-        addSession(d, "arrival", ps.filter((p) => p.received === now).map((p) => p.id));
-    if (op === "done")
-        addSession(d, "pickup", chosen.map((p) => p.id));
-    await commit(d, "Giacenze aggiornate");
-    showHouse(h);
 }
 // @ts-nocheck
 let liveDraft = null, pastLive = [], nextLive = [], liveIndex = 0, compact = false, magnify = 1, liveClip, cellKey;
@@ -7591,6 +7587,380 @@ function editDirectoryCell(row, cell, k) {
         }
     };
 }
+function specialMail(kind) {
+    return kind === "Raccomandata" || kind === "Atto giudiziario";
+}
+function mandateState(a, d = data) {
+    if (a.revoked)
+        return "Revocata";
+    if (!d.members.some((m) => m.id === a.member && active(m)))
+        return "Appartenenza conclusa";
+    if (a.until && a.until < today())
+        return "Scaduta";
+    if (a.from > today())
+        return "Futura";
+    return "Registrata";
+}
+function currentGrant(member, kind, d = data) {
+    return d.mandates?.find((a) => a.member === member &&
+        a.kind === kind &&
+        mandateState(a, d) === "Registrata");
+}
+function mandatePanel(pid) {
+    const ms = data.members.filter((m) => m.p === pid);
+    return ('<section class="permissions"><h3>' +
+        icon("file-check") +
+        " Deleghe alla portineria</h3>" +
+        ms
+            .filter((m) => active(m))
+            .map((m) => btn("desk", "plus", "Registra delega · " + esc(gname(group(m.h))), "new/" + m.id, "sub"))
+            .join("") +
+        (data.mandates || [])
+            .filter((a) => ms.some((m) => m.id === a.member))
+            .map((a) => '<div class="block">' +
+            esc(a.kind) +
+            " · <b>" +
+            mandateState(a) +
+            "</b><small>" +
+            esc([
+                fmt(a.from),
+                a.until ? "fino al " + fmt(a.until) : "senza scadenza indicata",
+                a.by,
+                a.revoked ? when(a.revoked) + " · " + a.revokedBy : "",
+            ]
+                .filter(Boolean)
+                .join(" · ")) +
+            "</small>" +
+            (!a.revoked
+                ? btn("desk", "ban", "Revoca", "revoke/" + a.id, "sub")
+                : "") +
+            "</div>")
+            .join("") +
+        "</section>");
+}
+function postalDialog(g, k) {
+    const kind = parcelTypes[+k], ms = householdMembers(g.id);
+    if (!ms.length)
+        throw Error("Completa prima l’anagrafica del nucleo.");
+    modal(kind + " · " + gname(g), select("addressee", "Intestatario sull’invio", [
+        ...(ms.length > 1 ? [["", "Seleziona il destinatario"]] : []),
+        ...ms.map((m) => [
+            m.id,
+            full(person(m.p)) +
+                (currentGrant(m.id, kind)
+                    ? " · Delega registrata"
+                    : " · Delega da verificare"),
+        ]),
+    ]) +
+        '<div id="grantStatus" class="deskNote"></div>' +
+        input("code", "Codice invio", field("track").value.trim()) +
+        '<div id="missingCode">' +
+        input("exception", "Se manca il codice, indica il motivo") +
+        "</div>" +
+        input("clerk", "Operatore", data.operator || "") +
+        '<label class="verifyMail"><input type="checkbox" id="verifiedMail">Ho verificato destinatario, delega firmata e condizioni di accettazione per questo invio.</label>', "flow", "Registra invio", "post/" + k);
+    function refresh() {
+        const a = currentGrant(val("addressee"), kind);
+        el("grantStatus").textContent = !val("addressee")
+            ? "Scegli il nominativo riportato sull’invio."
+            : a
+                ? "Delega registrata dal " +
+                    fmt(a.from) +
+                    (a.until ? " fino al " + fmt(a.until) : "") +
+                    ". Controlla il documento."
+                : "Nessuna delega attiva registrata. Verifica il documento originale. La conferma vale solo per questo invio.";
+        field("verifiedMail").checked = false;
+    }
+    field("f-addressee").onchange = refresh;
+    const code = field("f-code");
+    function toggle() {
+        el("missingCode").hidden = !!code.value.trim();
+    }
+    code.oninput = toggle;
+    toggle();
+    refresh();
+}
+function postalRecord(d, h, kind, code) {
+    const m = d.members.find((m) => m.id === val("addressee") && m.h === h && active(m));
+    if (!m || !field("verifiedMail").checked || !val("clerk"))
+        throw Error("Verifica l’intestatario, la delega e l’operatore prima di registrare.");
+    if (!code && !val("exception"))
+        throw Error("Inserisci il codice o motiva la sua assenza.");
+    return {
+        addressee: full(person(m.p)),
+        memberId: m.id,
+        mandate: currentGrant(m.id, kind, d)?.id || "singolo",
+        exception: code ? "" : val("exception"),
+        operator: val("clerk"),
+    };
+}
+function scanMatches(raw) {
+    const t = norm(raw);
+    if (!t)
+        return [];
+    return stock(data).filter(({ p }) => !p.end &&
+        ((/^#?\d+$/.test(raw) && p.no === Number(raw.replace("#", ""))) ||
+            (!raw.startsWith("#") && norm(p.tracking || "") === t)));
+}
+function checkCode(code, id = "") {
+    if (code &&
+        (!norm(code) ||
+            stock(data).some(({ p }) => p.id !== id && !p.end && norm(p.tracking || "") === norm(code))))
+        throw Error("Codice non valido o già presente in deposito.");
+}
+function sessionItems(d, k) {
+    const ids = idsFor(d, k);
+    return ids.flatMap((id) => {
+        const x = stock(d).find((x) => x.p.id === id);
+        if (!x ||
+            (k === "arrival" ? x.p.result === "Annullato" : x.p.result !== "Ritirato"))
+            return [];
+        return [
+            {
+                id,
+                no: x.p.no,
+                name: x.p.originalName || gname(x.g, d),
+                kind: x.p.kind,
+            },
+        ];
+    });
+}
+function closeBatch(d, k) {
+    const items = sessionItems(d, k);
+    const expected = k === "arrival" ? d.expected : undefined;
+    if (expected && expected !== items.length && !field("countVerified")?.checked)
+        throw Error("Controlla la differenza e conferma la chiusura.");
+    if (items.length || expected)
+        (d.batches ??= []).unshift({
+            id: newId(),
+            direction: k,
+            closed: new Date().toISOString(),
+            operator: d.operator || "",
+            expected,
+            items,
+        });
+    if (k === "arrival")
+        delete d.expected;
+}
+async function deskAction(key) {
+    const [op, id] = key.split("/"), d = copy(data), now = new Date().toISOString();
+    if (op === "limits") {
+        const [w, h, r] = d.limits || [3, 7, 3];
+        return modal("Priorità e avvisi", input("warn", "Attenzione dopo giorni", String(w), "number") +
+            input("high", "Priorità alta dopo giorni", String(h), "number") +
+            input("repeat", "Giorni tra due avvisi", String(r), "number") +
+            "<p>Un pacco grande o una zona piena alzano la priorità di un livello. I fuori misura hanno subito priorità alta.</p>", "desk", "Salva", "setLimits");
+    }
+    if (op === "setLimits") {
+        const v = ["warn", "high", "repeat"].map((k) => Number(val(k)));
+        if (v.some((n) => !Number.isSafeInteger(n) || n < 1) || v[1] <= v[0])
+            throw Error("Inserisci giorni positivi e una seconda soglia maggiore della prima.");
+        d.limits = v;
+        clearPick();
+        return commit(d, "Priorità aggiornate");
+    }
+    if (op === "full") {
+        const s = new Set(d.fullBins);
+        if (s.has(id))
+            s.delete(id);
+        else
+            s.add(id);
+        d.fullBins = [...s];
+        return commit(d, "Stato aggiornato");
+    }
+    if (op === "edit" || op === "correct") {
+        const p = stock(d).find((x) => x.p.id === id && !x.p.end)?.p;
+        if (!p)
+            throw Error("Collo non più disponibile.");
+        const local = (iso) => {
+            const t = new Date(iso);
+            return new Date(+t - t.getTimezoneOffset() * 60000)
+                .toISOString()
+                .slice(0, 16);
+        };
+        if (op === "edit")
+            return modal("Correggi #" + p.no, input("arrived", "Arrivo · ora locale", local(p.received), "datetime-local") +
+                input("tracking", "Codice invio", p.tracking || "") +
+                input("why", "Motivo della modifica") +
+                input("clerk", "Operatore", d.operator || ""), "desk", "Salva rettifica", "correct/" + id);
+        const code = val("tracking"), arrival = new Date(val("arrived"));
+        if (!val("why") ||
+            !val("clerk") ||
+            !Number.isFinite(+arrival) ||
+            +arrival > Date.now())
+            throw Error("Servono un arrivo valido, il motivo e l’operatore.");
+        checkCode(code, id);
+        p.registered ??= p.received;
+        (p.events ??= []).push([
+            when(now),
+            val("clerk"),
+            "Rettifica",
+            val("why"),
+            "Precedente",
+            when(p.received),
+            p.tracking,
+            p.exception,
+        ]
+            .filter(Boolean)
+            .join(" · "));
+        if (local(p.received) !== val("arrived"))
+            p.received = arrival.toISOString();
+        p.tracking = code;
+        p.exception = specialMail(p.kind) && !code ? val("why") : "";
+        await commit(d, "Rettifica salvata");
+        return flowAction("inspect/" + id);
+    }
+    if (op === "new") {
+        const m = d.members.find((m) => m.id === id && active(m));
+        return modal("Delega · " + full(person(m.p)), select("scope", "Tipo di invio", choices([...parcelTypes.slice(4), "Entrambi"])) +
+            input("start", "Valida dal", today(), "date") +
+            input("untilGrant", "Scadenza inclusa · facoltativa", "", "date") +
+            input("clerk", "Operatore", d.operator || "") +
+            '<label class="verifyMail"><input type="checkbox" id="signedGrant">Ho verificato la delega firmata alla portineria per i tipi selezionati.</label>', "desk", "Registra", "grant/" + id);
+    }
+    if (op === "grant") {
+        const m = d.members.find((m) => m.id === id && active(m)), from = val("start"), until = val("untilGrant"), by = val("clerk");
+        if (!m ||
+            !from ||
+            from > today() ||
+            (until && until < from) ||
+            !by ||
+            !field("signedGrant").checked)
+            throw Error("Controlla date, operatore e firma.");
+        for (const kind of val("scope") === "Entrambi"
+            ? parcelTypes.slice(4)
+            : [val("scope")]) {
+            if (d.mandates?.some((a) => a.kind === kind &&
+                a.member === id &&
+                !a.revoked &&
+                (!a.until || a.until >= from) &&
+                (!until || until >= a.from)))
+                throw Error("Esiste già una delega per questo periodo e tipo.");
+            (d.mandates ??= []).unshift({
+                id: newId(),
+                member: id,
+                from,
+                until,
+                kind,
+                by,
+                checked: now,
+            });
+        }
+        await commit(d, "Delega registrata");
+        return showPerson(m.p);
+    }
+    if (op === "revoke")
+        return modal("Revoca delega", input("clerk", "Operatore", d.operator || ""), "desk", "Conferma revoca", "end/" + id);
+    if (op === "end") {
+        const a = d.mandates?.find((a) => a.id === id && !a.revoked);
+        if (!a || !val("clerk"))
+            throw Error("Indica l’operatore.");
+        a.revoked = now;
+        a.revokedBy = val("clerk");
+        await commit(d, "Revoca registrata");
+        return showPerson(d.members.find((m) => m.id === a.member).p);
+    }
+    if (op === "count")
+        return modal("Consegna del corriere", input("expected", "Colli attesi · facoltativo", String(d.expected || ""), "number"), "desk", "Salva", "expected");
+    if (op === "expected") {
+        const n = Number(val("expected"));
+        if (!Number.isSafeInteger(n) || n < 0)
+            throw Error("Indica un numero intero positivo.");
+        d.expected = n || undefined;
+        addSession(d, "arrival", []);
+        return commit(d, "Totale atteso aggiornato");
+    }
+    if (op === "batches")
+        return info("Sessioni chiuse", (d.batches || [])
+            .map((b) => '<details class="block"><summary>' +
+            esc([
+                when(b.closed),
+                b.direction === "arrival" ? "Ricezione" : "Ritiro",
+                b.operator,
+                b.items.length + " colli",
+                b.expected ? "attesi " + b.expected : "",
+            ]
+                .filter(Boolean)
+                .join(" · ")) +
+            "</summary>" +
+            b.items
+                .map((t) => fb("inspect/" + t.id, parcelIcon(t.kind), "#" + t.no + " · " + esc(t.name)))
+                .join("") +
+            "</details>")
+            .join("") || "<p>Nessuna sessione chiusa.</p>");
+}
+function calendarAge(iso) {
+    return Math.max(0, (Date.parse(today()) - Date.parse(dateFormat.format(new Date(iso)))) /
+        86400000);
+}
+function priority(p) {
+    const age = calendarAge(p.received), limits = data.limits || [3, 7, 3];
+    const crowded = !!p.bin && data.fullBins?.includes(p.bin);
+    const rank = p.kind === "Fuori misura"
+        ? 2
+        : Math.min(2, (age >= limits[1] ? 2 : age >= limits[0] ? 1 : 0) +
+            Number(p.kind === "Grande" || !!crowded));
+    const last = p.notices.at(-1), recent = !!last && calendarAge(last) < limits[2];
+    return {
+        rank,
+        age,
+        recent,
+        propose: rank > 0 && !recent,
+        label: ["", "Attenzione", "Alta"][rank] +
+            (crowded ? " · zona piena" : "") +
+            (recent ? " · già avvisato" : ""),
+    };
+}
+function noticeSheet(items, message, separate) {
+    const slips = new Map();
+    for (const x of items) {
+        const k = separate ? x.p.id : x.g.id;
+        if (!slips.has(k))
+            slips.set(k, []);
+        slips.get(k).push(x);
+    }
+    return [...slips.values()]
+        .map((list) => {
+        const g = list[0].g;
+        return ("<section><small>Portineria · " +
+            fmt(today()) +
+            "</small><h2>" +
+            esc(gname(g)) +
+            "</h2><b>" +
+            esc(flowAddr(g)) +
+            "</b><p>" +
+            esc(message) +
+            "</p><small>" +
+            list.map((x) => "#" + x.p.no).join(" · ") +
+            "</small></section>");
+    })
+        .join("");
+}
+function previewNotices(marked) {
+    const eligible = marked.filter((x) => addresses(x.g.id).length), excluded = marked.filter((x) => !addresses(x.g.id).length);
+    const warning = excluded.length
+        ? "<p>Esclusi senza interno · " +
+            excluded.map((x) => "#" + x.p.no).join(", ") +
+            "</p>"
+        : "";
+    if (!eligible.length)
+        return info("Avvisi", warning);
+    const recent = eligible.filter((x) => priority(x.p).recent);
+    modal("Avvisi di ritiro", warning +
+        (recent.length
+            ? '<p class="deskNote">Avviso recente · ' +
+                recent.map((x) => "#" + x.p.no).join(", ") +
+                "</p>"
+            : "") +
+        input("noticeText", "Messaggio", "La invitiamo a passare in portineria per un ritiro. Grazie.") +
+        '<label class="verifyMail"><input id="separate" type="checkbox">Un avviso per ogni collo</label><div class="slips" id="slipPreview"></div>', "flow", "Stampa", "printSheet");
+    function paint() {
+        el("slipPreview").innerHTML = noticeSheet(eligible, val("noticeText"), field("separate").checked);
+    }
+    field("f-noticeText").oninput = paint;
+    field("separate").onchange = paint;
+    paint();
+}
 // @ts-nocheck
 let outbound = false, who = "", termFlow = "", flowPlace = "", collector = "", pile = new Set(), anchor = "", lastTicket = "", depotMode = "map", storeTerm = "", storeFilter = "", configureBins = false;
 const fb = (id, i, label = "", cls = "sub") => btn("flow", i, label, id, cls);
@@ -7621,6 +7991,7 @@ function destination(key = "") {
             (x.id === key ? "selected" : "") +
             ">" +
             esc(binPath(x.id)) +
+            (data.fullBins?.includes(x.id) ? " · Piena" : "") +
             "</option>")
             .join("") +
         "</select>");
@@ -7638,7 +8009,7 @@ function clearPick() {
     anchor = "";
 }
 function packLabel(p, g, selectable = true) {
-    const age = Math.floor((Date.now() - Date.parse(p.received)) / 86400000);
+    const { age, rank, label } = priority(p);
     return ('<div class="pack ' +
         (pile.has(p.id) ? "picked" : "") +
         '" ' +
@@ -7661,11 +8032,14 @@ function packLabel(p, g, selectable = true) {
         esc(p.originalName || gname(g)) +
         "</b> · " +
         esc(p.kind) +
+        (p.addressee ? " · " + esc(p.addressee) : "") +
+        (p.exception ? ' <b class="missing">Codice mancante</b>' : "") +
         "<small>" +
         esc(whereIs(p)) +
         " · " +
         esc(when(p.received)) +
         (age > 0 ? " · " + age + " g" : "") +
+        (!p.end && rank ? " · <b class=urg" + rank + ">" + label + "</b>" : "") +
         (p.notices.length ? " · Avvisi " + p.notices.length : "") +
         (p.tracking ? " · " + esc(p.tracking) : "") +
         "</small>" +
@@ -7691,10 +8065,15 @@ function flowSession() {
         (outbound ? " Ritirati" : " Ricevuti") +
         " · " +
         entries.length +
+        (!outbound && data.expected ? " / " + data.expected : "") +
         "</h2>" +
         (data.sessions?.[directionKey()] && !data.finished?.[directionKey()]
             ? fb("closeSession", "check", "Fine sessione")
             : fb("start", "play", "Inizia")) +
+        "</div>" +
+        '<div class="sessionActions">' +
+        (!outbound ? btn("desk", "list-checks", "Attesi", "count", "sub") : "") +
+        btn("desk", "history", "Sessioni", "batches", "sub") +
         "</div>" +
         (entries.length
             ? uniq(entries.map((t) => t.g))
@@ -7748,9 +8127,19 @@ function paintFlow() {
                         "</div>"
                     : '<div class="line">' +
                         destination(flowPlace) +
-                        '<input id="track" placeholder="Codice vettore facoltativo"></div><p>Un clic registra un collo</p><div class="kinds">' +
+                        '<input id="track" placeholder="Codice vettore facoltativo"></div><p>Un clic per pacco · Verifica guidata per raccomandate e atti</p><div class="kinds">' +
                         parcelTypes
                             .map((k, i) => fb("receive/" + i, parcelIcon(k), k))
+                            .join("") +
+                        "</div>" +
+                        fb("multiple", "boxes", "Più pacchi uguali") +
+                        '<div class="mailContacts">' +
+                        householdMembers(g.id)
+                            .map((m) => btn("openPerson", "file-check", esc(full(person(m.p))) +
+                            " · Deleghe " +
+                            parcelTypes.slice(4).filter((k) => currentGrant(m.id, k))
+                                .length +
+                            "/2", m.p, "plain"))
                             .join("") +
                         "</div>" +
                         (last
@@ -7784,9 +8173,9 @@ function paintFlow() {
             "</div></div>";
     const q = field("flowSearch");
     function matches() {
-        const t = norm(termFlow), n = /^#?\d+$/.test(termFlow) ? Number(termFlow.replace("#", "")) : 0;
+        const t = norm(termFlow), hits = scanMatches(termFlow);
         const gs = data.groups.filter((g) => !g.closed && (!outbound || g.parcels?.some((p) => !p.end)));
-        const exact = gs.filter((g) => g.parcels?.some((p) => !p.end && (p.no === n || (t && norm(p.tracking || "") === t))));
+        const exact = gs.filter((g) => hits.some((x) => x.g.id === g.id));
         const found = termFlow.startsWith("#") || exact.length
             ? exact
             : gs.filter((g) => groupMatches(g, t) ||
@@ -7798,6 +8187,8 @@ function paintFlow() {
                     .slice(0, 12)
                     .map((g) => fb("choose/" + g.id, "users-round", esc(gname(g)) + " <small>" + esc(flowAddr(g)) + "</small>"))
                     .join("") || "<p>Nessun nucleo disponibile.</p>";
+        if (hits.length > 1)
+            el("findFlow").insertAdjacentHTML("afterbegin", "<p>Codice ambiguo. Controlla il numero # del collo prima del ritiro.</p>");
         if (t && !termFlow.startsWith("#") && !outbound)
             el("findFlow").insertAdjacentHTML("beforeend", btn("nine", "user-plus", "Aggiungi", "add") +
                 (found.length
@@ -7887,8 +8278,11 @@ function paintStore() {
     const rows = all
         .filter(({ g, p }) => (history ? !!p.end : !p.end) &&
         (!storeFilter ||
+            (storeFilter === "urgent" && priority(p).propose) ||
+            (storeFilter === "mail" && specialMail(p.kind)) ||
+            (storeFilter === "missing" && p.exception) ||
             (storeFilter === "old"
-                ? !p.end && Date.now() - Date.parse(p.received) >= 3 * 86400000
+                ? !p.end && calendarAge(p.received) >= 3
                 : storeFilter === "big"
                     ? ["Grande", "Fuori misura"].includes(p.kind)
                     : storeFilter === "queue"
@@ -7902,11 +8296,17 @@ function paintStore() {
                     p.kind,
                     whereIs(p),
                     p.tracking,
+                    p.addressee,
+                    p.collector,
                     p.originalName,
                     p.originalAddress,
                     flowAddr(g),
                 ].join(" ")).includes(norm(storeTerm)))))
-        .sort((a, b) => b.p.no - a.p.no);
+        .sort((a, b) => storeFilter === "urgent"
+        ? priority(b.p).rank - priority(a.p).rank ||
+            Date.parse(a.p.received) - Date.parse(b.p.received) ||
+            a.p.no - b.p.no
+        : b.p.no - a.p.no);
     const bins = data.bins || [];
     const content = (id, name, items) => '<div class="shelf" data-shelf="' +
         id +
@@ -7914,11 +8314,13 @@ function paintStore() {
         icon(id ? "archive" : "inbox") +
         " " +
         esc(name) +
+        (data.fullBins?.includes(id) ? " · Piena" : "") +
         " · " +
         items.length +
         "</b>" +
         (configureBins && id
             ? "<div>" +
+                btn("desk", "archive", data.fullBins?.includes(id) ? "Segna disponibile" : "Segna piena", "full/" + id, "sub") +
                 fb("editBin/" + id, "pencil") +
                 fb("deleteBin/" + id, "trash-2") +
                 "</div>"
@@ -7965,12 +8367,16 @@ function paintStore() {
             (history
                 ? [
                     ["", "Tutti"],
+                    ["mail", "Raccomandate e atti"],
                     ["Ritirato", "Ritirati"],
                     ["Annullato", "Annullati"],
                     ["Reso", "Resi"],
                 ]
                 : [
                     ["", "Tutte le giacenze"],
+                    ["mail", "Raccomandate e atti"],
+                    ["missing", "Codice da completare"],
+                    ["urgent", "Da avvisare"],
                     ["queue", queueName],
                     ["old", "Da almeno 3 giorni"],
                     ["big", "Ingombranti"],
@@ -7992,7 +8398,8 @@ function paintStore() {
                 ? '<span id="pickedCount"></span>' +
                     destination() +
                     fb("move", "move", "Sposta", "") +
-                    fb("notice", "printer", "Avvisi")
+                    fb("notice", "printer", "Avvisi") +
+                    btn("desk", "settings", "Priorità", "limits", "sub")
                 : "") +
             (configureBins ? fb("newBin/", "plus", "Contenitore principale", "") : "") +
             "</div>" +
@@ -8030,7 +8437,7 @@ function paintStore() {
 }
 async function flowAction(key) {
     const [op, id] = key.split("/"), d = copy(data), g = d.groups.find((t) => t.id === who), now = new Date().toISOString(), all = stock(d), item = all.find((x) => x.p.id === id);
-    if (["receive", "take", "complete"].includes(op) &&
+    if (["receive", "post", "take", "complete"].includes(op) &&
         (!g || g.closed || termFlow))
         throw Error("Seleziona un nucleo attivo.");
     const marked = all.filter((x) => pile.has(x.p.id) && !x.p.end);
@@ -8043,11 +8450,9 @@ async function flowAction(key) {
         collector = "";
         lastTicket = "";
         if (found && outbound) {
-            const p = found.parcels?.find((p) => !p.end &&
-                (p.no === Number(termFlow.replace("#", "")) ||
-                    (termFlow && p.tracking === termFlow)));
-            if (p)
-                pile.add(p.id);
+            const hits = scanMatches(termFlow);
+            if (hits.length === 1 && hits[0].g.id === found.id)
+                pile.add(hits[0].p.id);
         }
         termFlow = "";
         flowPlace = "";
@@ -8071,21 +8476,90 @@ async function flowAction(key) {
         addSession(d, directionKey(), []);
         return commit(d, "Sessione aperta");
     }
+    const count = op === "closeSession" ? sessionItems(d, directionKey()).length : 0;
     if (op === "closeSession")
-        return modal("Chiudi sessione", "<p>I movimenti resteranno nello storico dei nuclei. Il riepilogo verrà azzerato.</p>", "flow", "Chiudi sessione", "finish");
+        return modal("Chiudi sessione", "<p>" +
+            count +
+            " colli registrati. Troverai il riepilogo in Sessioni.</p>" +
+            (!outbound && d.expected && d.expected !== count
+                ? '<label class="verifyMail"><input type="checkbox" id="countVerified">Attesi ' +
+                    d.expected +
+                    ", registrati " +
+                    count +
+                    ". Confermo la differenza.</label>"
+                : ""), "flow", "Chiudi sessione", "finish");
     if (op === "finish") {
+        closeBatch(d, directionKey());
         d.sessions[directionKey()] = [];
+        flowPlace = termFlow = "";
         d.finished ??= {};
         d.finished[directionKey()] = true;
         who = lastTicket = collector = "";
         clearPick();
         return commit(d, "Sessione chiusa");
     }
-    if (op === "receive") {
-        const tracking = field("track").value.trim();
-        if (tracking && all.some((x) => x.p.tracking === tracking && !x.p.end))
-            throw Error("Codice già presente in deposito.");
+    if (op === "multiple") {
+        if (!g || outbound || termFlow || g.closed)
+            throw Error("Seleziona un nucleo.");
+        if (field("track").value.trim())
+            throw Error("Registra singolarmente i pacchi con un codice.");
+        return modal("Pacchi uguali · " + gname(g), select("type", "Dimensione", choices(parcelTypes.slice(0, 4)), "Medio") +
+            input("qty", "Quantità", "2", "number") +
+            "<p>" +
+            esc(binPath(flowPlace)) +
+            "</p>", "flow", "Registra pacchi", "bulk");
+    }
+    if (op === "bulk") {
+        const q = Number(val("qty")), kind = val("type");
+        if (!g ||
+            g.closed ||
+            outbound ||
+            termFlow ||
+            !Number.isInteger(q) ||
+            q < 2 ||
+            q > 100 ||
+            !parcelTypes.slice(0, 4).includes(kind))
+            throw Error("Scegli da 2 a 100 pacchi ordinari.");
+        if (d.fullBins?.includes(flowPlace) &&
+            !confirm("Zona piena. Confermi la posizione?"))
+            return;
+        const first = (d.progressive || 0) + 1;
+        const list = Array.from({ length: q }, (_, i) => ({
+            id: newId(),
+            no: first + i,
+            kind,
+            bin: flowPlace,
+            place: binPath(flowPlace),
+            registered: now,
+            received: now,
+            notices: [],
+            operator: d.operator || "",
+        }));
+        (g.parcels ??= []).unshift(...list);
+        addSession(d, "arrival", list.map((p) => p.id));
+        lastTicket = list[0].id;
+        await commit(d, "Registrati " + q + " pacchi");
+        return info("Scrivi un numero su ogni pacco", "<h3>" +
+            esc(gname(g)) +
+            "</h3><div class='batchIds'>" +
+            list.map((p) => "<strong>#" + p.no + "</strong>").join("") +
+            "</div>");
+    }
+    if (op === "receive" || op === "post") {
+        const kind = parcelTypes[+id];
+        if (!kind || outbound)
+            throw Error("Seleziona un tipo in Ricezione.");
+        if (specialMail(kind) && op === "receive")
+            return postalDialog(g, id);
+        const tracking = op === "post" ? val("code") : field("track").value.trim();
+        checkCode(tracking);
+        const extra = specialMail(kind)
+            ? postalRecord(d, g.id, kind, tracking)
+            : {};
         const no = all.reduce((m, x) => Math.max(m, x.p.no), d.progressive || 0) + 1;
+        if (d.fullBins?.includes(flowPlace) &&
+            !confirm("Zona piena. Confermi la posizione?"))
+            return;
         const p = {
             id: newId(),
             no,
@@ -8095,6 +8569,8 @@ async function flowAction(key) {
             received: now,
             operator: d.operator || "",
             tracking,
+            ...extra,
+            registered: now,
             notices: [],
         };
         d.progressive = no;
@@ -8104,8 +8580,14 @@ async function flowAction(key) {
         return commit(d, "Registrato #" + no + " · " + gname(g));
     }
     if (op === "take" || op === "complete") {
-        if (!marked.length || marked.some((x) => x.g.id !== who))
+        if (!outbound ||
+            marked.length !== pile.size ||
+            !marked.length ||
+            marked.some((x) => x.g.id !== who))
             throw Error("Scegli i pacchi di un solo nucleo.");
+        const special = marked.some((x) => specialMail(x.p.kind));
+        if (collector && !householdMembers(who).some((m) => m.p === collector))
+            throw Error("Verifica il ritirante.");
         if (op === "take")
             return modal("Conferma ritiro · " + gname(g), marked
                 .map((x) => packLabel(x.p, g, false))
@@ -8113,13 +8595,24 @@ async function flowAction(key) {
                 .replace(/<button.*?<\/button>/g, "") +
                 (collector
                     ? "<p>Ritira <b>" + esc(pName(person(collector))) + "</b></p>"
-                    : input("recipient", "Ritirante facoltativo")), "flow", "Conferma ritiro", "complete");
+                    : input("recipient", special ? "Ritirante" : "Ritirante facoltativo")) +
+                (special
+                    ? input("handover", "Operatore", d.operator || "") +
+                        '<label class="verifyMail"><input type="checkbox" id="handoverCheck">Ho verificato l’identità e il titolo al ritiro per ciascun invio. La delega alla portineria riguarda solo la ricezione.</label>'
+                    : ""), "flow", "Conferma ritiro", "complete");
+        const name = collector ? pName(person(collector)) : val("recipient");
+        if (special &&
+            (!name || !field("handoverCheck").checked || !val("handover")))
+            throw Error("Verifica ritirante, operatore e titolo al ritiro.");
+        const handoff = newId();
         for (const { p } of marked)
             Object.assign(p, {
+                handoff,
+                verifiedPickup: specialMail(p.kind),
                 end: now,
                 result: "Ritirato",
-                collector: collector ? pName(person(collector)) : val("recipient"),
-                operator: d.operator || "",
+                collector: name,
+                operator: special ? val("handover") : d.operator || "",
             });
         addSession(d, "pickup", marked.map((x) => x.p.id));
         clearPick();
@@ -8131,9 +8624,17 @@ async function flowAction(key) {
         return info("Collo #" + p.no + " · " + (p.originalName || gname(g)), "<p>" +
             esc([
                 p.kind,
+                p.registered && "Registrato " + when(p.registered),
                 whereIs(p),
                 when(p.received),
                 p.tracking,
+                p.addressee,
+                p.exception && "Codice assente · " + p.exception,
+                p.mandate &&
+                    (p.mandate === "singolo"
+                        ? "Verifica singolo invio"
+                        : "Delega registrata e verificata"),
+                p.verifiedPickup && "Ritiro verificato",
                 p.result,
                 p.collector,
                 p.reason,
@@ -8148,6 +8649,9 @@ async function flowAction(key) {
                 .join(" · ")) +
             "</p>" +
             fb("card/" + g.id, "users-round", "Scheda nucleo") +
+            (!p.end
+                ? btn("desk", "pencil", "Correggi ora o codice", "edit/" + id, "sub")
+                : "") +
             (p.end
                 ? fb("rectify/" + id, "rotate-ccw", "Ripristina in giacenza")
                 : fb("void/" + id, "trash-2", "Annulla registrazione") +
@@ -8195,9 +8699,12 @@ async function flowAction(key) {
             .filter(Boolean)
             .join(" · "));
         if (result === "Ripristinato") {
+            checkCode(p.tracking || "", id);
             delete p.end;
             delete p.result;
             delete p.collector;
+            delete p.handoff;
+            delete p.verifiedPickup;
             delete p.reason;
             if (p.bin && !d.bins?.some((b) => b.id === p.bin)) {
                 p.bin = "";
@@ -8232,6 +8739,7 @@ async function flowAction(key) {
             throw Error("Prima svuota il contenitore.");
         if (!confirm("Eliminare " + bin.name + "?"))
             return;
+        d.fullBins = d.fullBins?.filter((x) => x !== id);
         d.bins = bins.filter((x) => x !== bin);
         if (flowPlace === id)
             flowPlace = "";
@@ -8256,6 +8764,9 @@ async function flowAction(key) {
         throw Error("Seleziona almeno un collo.");
     if (op === "move") {
         const dest = id ?? field("destination").value;
+        if (d.fullBins?.includes(dest) &&
+            !confirm("Zona piena. Confermi lo spostamento?"))
+            return;
         for (const { p } of marked) {
             (p.events ??= []).push(when(now) + " · " + whereIs(p) + " → " + binPath(dest));
             p.bin = dest;
@@ -8264,36 +8775,30 @@ async function flowAction(key) {
         clearPick();
         return commit(d, marked.length + " colli spostati");
     }
-    if (op === "notice") {
+    if (op === "notice")
+        return previewNotices(marked);
+    if (op === "printSheet") {
+        if (!val("noticeText"))
+            throw Error("Inserisci il messaggio.");
         const node = document.createElement("div");
         node.id = "notice";
-        node.innerHTML = uniq(marked.map((x) => x.g))
-            .map((g) => "<section><h2>Avviso di ritiro · " +
-            esc(gname(g)) +
-            "</h2><p>" +
-            esc(flowAddr(g)) +
-            "</p><p>La invitiamo a ritirare in portineria i seguenti colli.</p>" +
-            marked
-                .filter((x) => x.g === g)
-                .map((x) => "<p>#" +
-                x.p.no +
-                " · " +
-                esc(x.p.kind) +
-                " · " +
-                when(x.p.received) +
-                "</p>")
-                .join("") +
-            "</section>")
-            .join("");
+        node.className = "slips";
+        node.innerHTML = el("slipPreview").innerHTML;
+        editor.close();
         document.body.append(node);
-        window.print();
-        node.remove();
+        try {
+            window.print();
+        }
+        finally {
+            node.remove();
+        }
         return modal("Avvisi", "<p>Conferma solo se la stampa è riuscita.</p>", "flow", "Registra avvisi", "printed");
     }
     if (op === "printed") {
-        marked.forEach((x) => x.p.notices.push(now));
+        const sent = marked.filter((x) => addresses(x.g.id).length);
+        sent.forEach((x) => x.p.notices.push(now));
         clearPick();
-        return commit(d, "Avvisi registrati");
+        return commit(d, "Avvisi registrati per " + sent.length + " colli");
     }
 }
 function joined(d, u) {
