@@ -2599,6 +2599,21 @@ body:has(.ops) header {
 #edit select{max-width:100%;min-width:0}
 #similar label{display:flex;align-items:center;gap:6px}
 #similar input{width:auto}
+#fullscreen:not([hidden]){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;gap:7px;flex-shrink:0;color:#006e65}
+#fullscreen svg{width:20px;height:20px}
+#fullscreen[hidden]{display:none}
+#screenNotice:not(:empty){padding:8px;background:#fff2db;color:#754500}
+@media(max-width:650px){#fullscreen strong{display:none}header #site{display:none}}
+@media(orientation:landscape) and (max-height:550px){
+ html:fullscreen main{padding-block:3px}
+ html:fullscreen body main header{padding:0;gap:8px}
+ html:fullscreen header #site,html:fullscreen #demoBar #resetDemo{display:none}
+ html:fullscreen main #demoBar{padding:1px 5px;margin:0;font-size:11px}
+ html:fullscreen nav{gap:4px}
+ html:fullscreen nav button,html:fullscreen nav .navActive{padding:7px 8px}
+ html:fullscreen h1{font-size:20px;margin:4px 0}
+}
+@media print{#fullscreen:not([hidden]),#screenNotice{display:none}}
 </style>
 <style>
 #demoBar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#e2f5ef;color:#07584e;padding:5px 12px;font:600 13px system-ui;border-radius:10px;margin-bottom:8px}
@@ -2608,7 +2623,7 @@ nav [data-a="tab"][data-id="2"],#restart{display:none!important}
 @media print{#demoBar{display:none}}
 </style></head>
 <body><main><aside id="demoBar"><span>Solo dati inventati · Prova locale</span><button type="button" id="resetDemo">↺ Ripristina dati di prova</button></aside>
-<header><b><i data-lucide="building-2"></i> Argo · Demo</b><span id="site"></span> <span id="mode">Archivio locale</span></header>
+<header><b><i data-lucide="building-2"></i> Argo · Demo</b><span id="site"></span> <span id="mode">Archivio locale</span><button id="fullscreen" class="sub" type="button" hidden></button></header><div id="screenNotice" role="status"></div>
 <nav hidden></nav><h1>Postazione locale</h1>
 <p role="status" id="status">Apertura archivio…</p>
 <div id="desk"></div><div id="settings"><section id="profile" hidden><h2>⌂　Profilo della portineria</h2>
@@ -2886,9 +2901,9 @@ function argoFixture() {
 }
 
 async function initializePreview() {
-  document.getElementById("mode").textContent = "Prova · 0.9";
+  document.getElementById("mode").textContent = "Prova · 0.9.1";
   document.getElementById("note").textContent =
-    "Archivio locale · 0.9. Le copie locali si perdono se cancelli i dati del browser.";
+    "Archivio locale · 0.9.1. Le copie locali si perdono se cancelli i dati del browser.";
 
   const uid = newId;
   const db = await new Promise((ok, fail) => {
@@ -3104,6 +3119,45 @@ el("yes").onclick = () => {
 el("no").onclick = () => dialog.close();
 el("save").onclick = () => run(revision < 0 ? "create" : "save", field("name").value);
 el("backup").onclick = () => run("backup");
+const screenButton = el("fullscreen");
+function syncFullscreen() {
+    const full = !!document.fullscreenElement;
+    const label = full ? "Esci da schermo intero" : "Schermo intero";
+    screenButton.title = label;
+    screenButton.setAttribute("aria-label", label);
+    screenButton.innerHTML =
+        '<i data-lucide="' +
+            (full ? "minimize" : "maximize") +
+            '"></i><strong>' +
+            (full ? "Esci" : label) +
+            "</strong>";
+    lucide.createIcons();
+}
+if (document.fullscreenEnabled) {
+    screenButton.hidden = false;
+    syncFullscreen();
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    screenButton.onclick = async () => {
+        const notice = el("screenNotice");
+        notice.textContent = "";
+        screenButton.disabled = true;
+        try {
+            if (document.fullscreenElement)
+                await document.exitFullscreen();
+            else
+                await document.documentElement.requestFullscreen({
+                    navigationUI: "hide",
+                });
+        }
+        catch {
+            notice.textContent =
+                "Schermo intero non disponibile. Apri Argo direttamente in Chrome e riprova.";
+        }
+        finally {
+            screenButton.disabled = false;
+        }
+    };
+}
 const levels = ["building", "stairs", "wing", "floor"];
 const levelNames = {
     building: "Edificio",
