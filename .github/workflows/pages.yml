@@ -20,7 +20,7 @@ jobs:
         run: |
           test -s site/index.html
           test ! -L site/index.html
-          grep -q 'ArgoDemo08' site/index.html
+          grep -q 'ArgoDemo09' site/index.html
           grep -q 'Solo dati inventati' site/index.html
           if grep -Eq 'PortineriaWeb1|sourceMappingURL=data:|gh[pousr]_[A-Za-z0-9]{30}' site/index.html; then exit 1; fi
           mkdir public

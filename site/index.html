@@ -2592,6 +2592,13 @@ body:has(.ops) header {
 #status.error {
   color: #a53624;
 }
+.hits:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:10px;background:#edf6f5;border-radius:12px;max-height:26vh;overflow:auto}
+.hits button,#findFlow button{max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.hits button{font-size:13px;margin:0}
+.hits button[data-id=add]{order:-1}
+#edit select{max-width:100%;min-width:0}
+#similar label{display:flex;align-items:center;gap:6px}
+#similar input{width:auto}
 </style>
 <style>
 #demoBar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#e2f5ef;color:#07584e;padding:5px 12px;font:600 13px system-ui;border-radius:10px;margin-bottom:8px}
@@ -2855,20 +2862,37 @@ function argoFixture() {
       });
     (g.parcels ??= []).unshift(p);
   }
+  d.assemblies = d.links
+    .filter((l) => !l.primary)
+    .map((l) => ({
+      id: newId(),
+      units: addresses(l.h, d).map((a) => a.u),
+      from: l.from,
+      to: "",
+    }));
+  for (const p of d.people.slice(50, 52))
+    d.roles.push(makeRole(p.id, d.units[0].id, "Proprietario", d.start));
+  d.roles[0].tenure = "Inquilino";
   seedFamilies(d);
+  prepareDirectory(d);
+  for (const g of d.groups)
+    for (const p of g.parcels || []) {
+      p.estimatedOrigin = false;
+      p.receivedBy = "Prova";
+    }
   checkStructure(d);
   validate(d);
   return d;
 }
 
 async function initializePreview() {
-  document.getElementById("mode").textContent = "Prova · 0.8";
+  document.getElementById("mode").textContent = "Prova · 0.9";
   document.getElementById("note").textContent =
-    "Archivio locale · 0.8. Le copie locali si perdono se cancelli i dati del browser.";
+    "Archivio locale · 0.9. Le copie locali si perdono se cancelli i dati del browser.";
 
   const uid = newId;
   const db = await new Promise((ok, fail) => {
-    const req = indexedDB.open("ArgoDemo08-estesa-v1", 1);
+    const req = indexedDB.open("ArgoDemo09-estesa-v1", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("archivio");
     req.onsuccess = () => ok(req.result);
     req.onerror = () =>
@@ -2929,52 +2953,53 @@ async function initializePreview() {
       location.reload();
     } catch (error) {reset.disabled=false;errorBox(error)}
   };
-  window.__TAURI__ = {
-    core: {
-      invoke: async function (_, { op, value, rev, draft }) {
-        const next = JSON.parse(JSON.stringify(state)),
-          current = next.current;
-        const backup = () =>
-          next.copies.unshift({
-            key: uid(),
-            time: Math.floor(Date.now() / 1000),
-            snapshot: JSON.parse(JSON.stringify(current)),
-          });
-        if (op === "directory")
-          return [JSON.stringify(current.dir), current.version, []];
-        if (
-          ["registry", "save", "import"].includes(op) &&
-          current.version !== rev
-        )
-          throw Error("Ricarica la pagina.");
-        if (op === "save") {
-          if (!value.trim()) throw Error("Nome mancante");
-          current.name = value.trim();
-          current.version++;
-        }
-        if (["backup", "restore", "import"].includes(op)) backup();
-        if (op === "restore") {
-          next.current = JSON.parse(
-            JSON.stringify(next.copies.find((t) => t.key === value).snapshot),
-          );
-          next.current.name = draft;
-          next.current.dir.progressive = Math.max(
-            current.dir.progressive || 0,
-            next.current.dir.progressive || 0,
-          );
-          next.current.version = current.version + 1;
-        }
-        if (["registry", "import"].includes(op)) {
-          current.dir = JSON.parse(value);
-          current.version++;
-        }
-        if (!["read", "copies"].includes(op)) await write(next);
-        return [
-          state.current.name,
-          state.current.version,
-          state.copies.map((c) => [c.key, c.snapshot.name, c.time]),
-        ];
-      },
+  window.archivePort = {
+    execute: async function ({ op, value, rev, draft }) {
+      const next = JSON.parse(JSON.stringify(state)),
+        current = next.current;
+      const backup = () =>
+        next.copies.unshift({
+          key: uid(),
+          time: Math.floor(Date.now() / 1000),
+          snapshot: JSON.parse(JSON.stringify(current)),
+        });
+      if (op === "directory")
+        return [JSON.stringify(current.dir), current.version, []];
+      if (
+        ["registry", "save", "import"].includes(op) &&
+        current.version !== rev
+      )
+        throw Error("Ricarica la pagina.");
+      if (op === "save") {
+        if (!value.trim()) throw Error("Nome mancante");
+        current.name = value.trim();
+        current.version++;
+      }
+      if (["backup", "restore", "import"].includes(op)) backup();
+      if (op === "restore") {
+        next.current = JSON.parse(
+          JSON.stringify(next.copies.find((t) => t.key === value).snapshot),
+        );
+        prepareDirectory(next.current.dir);
+        checkStructure(next.current.dir);
+        validate(next.current.dir);
+        next.current.name = draft;
+        next.current.dir.progressive = Math.max(
+          current.dir.progressive || 0,
+          next.current.dir.progressive || 0,
+        );
+        next.current.version = current.version + 1;
+      }
+      if (["registry", "import"].includes(op)) {
+        current.dir = JSON.parse(value);
+        current.version++;
+      }
+      if (!["read", "copies"].includes(op)) await write(next);
+      return [
+        state.current.name,
+        state.current.version,
+        state.copies.map((c) => [c.key, c.snapshot.name, c.time]),
+      ];
     },
   };
 }
@@ -3004,7 +3029,7 @@ function show(items) {
     }
 }
 function invoke(op, value = "", draft = null) {
-    return window.__TAURI__.core.invoke("execute", {
+    return window.archivePort.execute({
         op,
         value,
         rev: revision,
@@ -3097,6 +3122,7 @@ const statusOf = (r) => r.detached
 const fmt = (s) => (s ? s.split("-").reverse().join("/") : "");
 const period = (r) => (r.estimated ? "Presente all’avvio · " : "Dal ") +
     fmt(r.from) +
+    (r.sameDay && r.to === r.from ? " · chiuso in giornata" : "") +
     (r.to ? " → " + fmt(r.to) : "");
 const group = (id) => data.groups.find((g) => g.id === id);
 const householdMembers = (h, d = data) => d.members
@@ -3114,9 +3140,10 @@ function gname(g, d = data) {
         return g.finalName;
     if (g.custom)
         return g.custom;
-    const names = householdMembers(g.id, d)
-        .map((m) => d.people.find((p) => p.id === m.p)?.last || "")
-        .filter(Boolean);
+    const ps = householdMembers(g.id, d).map((m) => d.people.find((p) => p.id === m.p));
+    if (ps.some((p) => p?.sex === "M") && ps.some((p) => p?.sex === "F"))
+        ps.sort((a, b) => Number(b.sex === "M") - Number(a.sex === "M"));
+    const names = ps.map((p) => p?.last || p?.first || "").filter(Boolean);
     return (names
         .filter((s, i) => names.findIndex((t) => norm(t) === norm(s)) === i)
         .join("-") || "Nucleo " + g.id.slice(0, 5).toUpperCase());
@@ -3192,6 +3219,8 @@ function syncPlaces(d) {
 function checkPeriods(list, key) {
     const ends = new Map();
     for (const r of [...list].sort((a, b) => a.from.localeCompare(b.from))) {
+        if (r.sameDay && r.to === r.from && r.from)
+            continue;
         const k = key(r);
         if (!r.from || (r.to && r.to <= r.from))
             throw Error("Periodo non valido. La data finale deve essere successiva all’inizio.");
@@ -3448,6 +3477,7 @@ async function openDirectory() {
     depotMode = "map";
     liveDraft = null;
     seedFamilies(data);
+    prepareDirectory(data);
     resetBuilder();
     switchTab(0);
 }
@@ -3469,6 +3499,8 @@ function validate(d) {
             throw Error("Indica almeno il nome o il cognome.");
     const periods = new Map();
     for (const r of [...d.roles].sort((a, b) => a.from.localeCompare(b.from))) {
+        if (r.sameDay && r.to === r.from && r.from)
+            continue;
         if (!r.u || !r.from || (r.to && r.to <= r.from))
             throw Error("Scegli un interno e un periodo valido. Il giorno finale è escluso.");
         const k = r.p + r.kind + (r.kind === "Residente" ? "" : r.u);
@@ -3480,6 +3512,7 @@ function validate(d) {
 async function commit(d, info, imp = false) {
     if (busy)
         return;
+    prepareDirectory(d, imp ? undefined : data);
     seedFamilies(d);
     checkStructure(d);
     const byId = new Map(liveUnits(d).map((u) => [u.id, u]));
@@ -3541,7 +3574,10 @@ function personCard(p) {
         "</p><h3>Residenza e proprietà</h3>" +
         roles
             .map((r) => '<div class="block"><b>' +
-            r.kind +
+            esc(r.kind) +
+            (r.kind === "Residente"
+                ? " · " + esc(r.tenure || "Occupazione da verificare")
+                : "") +
             " · " +
             (active(r) ? "Attuale" : r.from > today() ? "Futuro" : "Storico") +
             "</b><small>" +
@@ -3590,6 +3626,8 @@ async function action(a, id) {
     if (a === "tab" && +id === 2) return;
     if (a === "live")
         return changeLive(id);
+    if (a === "nine")
+        return actionNine(id, copy(data));
     if (a === "mass")
         return massAction(id);
     if (a === "flow")
@@ -3648,6 +3686,7 @@ async function action(a, id) {
             const p = person(id);
             modal(id ? "Modifica persona" : "Nuova persona", '<div class="fields">' +
                 inputs(personFields, p) +
+                sexField(p?.sex) +
                 (id
                     ? ""
                     : options(uid) +
@@ -3689,6 +3728,7 @@ async function action(a, id) {
                 throw Error("Verifica i nominativi esistenti o conferma la nuova identità.");
             const p = {
                 ...readFields(personFields),
+                sex: val("sex"),
                 source: person(id)?.source || "",
                 id: id || newId(),
             };
@@ -3718,6 +3758,7 @@ async function action(a, id) {
             const pid = r?.p || id;
             modal("Ruolo · " + full(person(pid)), options(r?.u || "") +
                 select("kind", "Ruolo", choices(kinds), r?.kind) +
+                tenureField(r?.tenure) +
                 "<div id=targetGroup></div>" +
                 dateFields(r) +
                 input("to", "Al · escluso", r?.to || "", "date"), "saveRole", "Salva", id);
@@ -3743,9 +3784,13 @@ async function action(a, id) {
                 r.from = val("from");
                 r.to = val("to");
                 r.estimated = val("precision") === "estimated";
+                r.tenure = r.kind === "Residente" ? val("tenure") : "";
             }
-            else
-                attachRole(d, id);
+            else {
+                const added = attachRole(d, id);
+                if (added.kind === "Residente")
+                    added.tenure = val("tenure");
+            }
             await commit(d, "Periodo salvato");
             showPerson(r?.p || id);
             return;
@@ -3768,10 +3813,10 @@ async function action(a, id) {
             if (r) {
                 const date = val("date");
                 if (!date ||
-                    date <= r.from ||
+                    date < r.from ||
                     (r.to && date >= r.to) ||
                     val("u") === r.u)
-                    throw Error("Indica una data successiva all’inizio e una destinazione diversa.");
+                    throw Error("Indica una data valida e una destinazione diversa.");
                 const ms = d.members.filter((m) => m.role === id && (!m.to || m.to > date));
                 for (const m of ms) {
                     const h = d.groups.find((g) => g.id === m.h);
@@ -3792,7 +3837,7 @@ async function action(a, id) {
                     d.roles.push(nr);
                     joinGroup(d, nr, val("h"));
                 }
-                r.to = date;
+                endAt(r, date);
                 await commit(d, "Trasferimento registrato");
                 showPerson(r.p);
                 return;
@@ -3980,7 +4025,7 @@ function tools() {
         "</div></div>" +
         '<section class="directory"><div class="line tools"><label class="find">' +
         icon("search") +
-        '<input autocomplete="off" id="query" placeholder="Cerca persona, nucleo, interno o citofono…" value="' +
+        '<input autocomplete="off" id="query" placeholder="Nome, telefono, interno, citofono o #collo" value="' +
         esc(search) +
         '"></label>' +
         btn("filter", "sliders-horizontal", "Filtri" +
@@ -4128,6 +4173,8 @@ function rowsForView() {
             u?.num,
             u?.bell,
             u && loc(u),
+            u && unitName(u),
+            ...(g?.parcels || []).flatMap((p) => [String(p.no), p.tracking]),
             ...ps.flatMap((t) => [
                 t.last,
                 t.first,
@@ -4135,6 +4182,7 @@ function rowsForView() {
                 full(t),
                 t.alias,
                 t.phone,
+                t.phone2,
                 t.email,
             ]),
         ]
@@ -4385,6 +4433,10 @@ function render() {
     let links = [...nav.children];
     nav.replaceChildren(...[4, 0, 5, 6, 2, 3].map((i) => links[i]));
     lucide.createIcons();
+    if (tab >= 2 || mapView) {
+        nav.insertAdjacentHTML("beforeend", btn("nine", "search", "Cerca", "find", "plain"));
+        lucide.createIcons();
+    }
     el("settings").hidden = tab !== 3;
     document.querySelector("h1").textContent =
         tab === 4
@@ -4414,7 +4466,13 @@ function render() {
     }
     desk.innerHTML = tab === 3 ? "" : tab === 2 ? importStart() : tools();
     if (tab < 2) {
+        field("query")
+            .closest(".tools")
+            .insertAdjacentHTML("afterend", '<div id="hits" class="hits"></div>');
+        if (search)
+            refreshLookup(search);
         field("query").oninput = () => {
+            refreshLookup(field("query").value);
             search = field("query").value;
             results();
         };
@@ -4511,7 +4569,13 @@ function showPerson(id) {
         .filter((m) => m.p === id)
         .map((m) => btn("house", "users", esc(gname(group(m.h))) + " · " + statusOf(m), m.h, "sub"))
         .join("");
-    info(pName(p), '<div class="block">' + links + "</div>" + personCard(p));
+    info(pName(p), '<div class="block">' +
+        links +
+        "</div>" +
+        (!data.members.some((m) => m.p === id && active(m))
+            ? btn("nine", "user-plus", "Associa a un nucleo", "again/" + id)
+            : "") +
+        personCard(p));
 }
 function showHouse(id, selected = "") {
     const g = group(id), ms = data.members.filter((m) => m.h === id).sort((a, b) => a.rank - b.rank);
@@ -4614,6 +4678,7 @@ function showHouse(id, selected = "") {
                     "</p>")
                     .join("")
             : "") +
+        btn("nine", "arrow-right-left", g.closed ? "Riattiva nucleo" : "Trasferisci nucleo", "move/" + id) +
         (!g.closed
             ? "<footer>" +
                 btn("endGroup", "archive", "Chiudi nucleo per subentro", id, "sub") +
@@ -4640,7 +4705,8 @@ function showUnit(id) {
     const u = unit(id);
     const links = data.links.filter((l) => l.u === id);
     const roles = data.roles.filter((r) => r.u === id);
-    info(unitName(u), '<div class="line"><p>' +
+    info(unitName(u), assemblyPanel(u) +
+        '<div class="line"><p>' +
         esc(loc(u)) +
         " · " +
         esc(u.kind) +
@@ -4676,7 +4742,8 @@ function showUnit(id) {
             .map((r) => '<div class="line">' +
             btn("openPerson", "user", esc(full(person(r.p))), r.p, "plain") +
             "<small>" +
-            r.kind +
+            esc(r.kind) +
+            (r.tenure ? " · " + esc(r.tenure) : "") +
             " · " +
             statusOf(r) +
             " · " +
@@ -4720,8 +4787,9 @@ function initMemberList() {
         .forEach((l) => (l.hidden = !norm(l.textContent || "").includes(norm(field("memberSearch").value))));
 }
 function endAt(r, date) {
-    if (!date || date <= r.from)
+    if (!date || date < r.from)
         throw Error("La fine deve essere successiva all’inizio. Per errori di data modifica il periodo.");
+    r.sameDay = r.from === date;
     r.to = date;
 }
 let backupCols = [];
@@ -4765,7 +4833,8 @@ async function more(a, id, d) {
             quick = id;
             delete filters.state;
             delete filters.kind;
-            if (["Residenti", "Proprietari", "Senza nucleo", "Storici"].includes(id))
+            if (["Residenti", "Proprietari", "Senza nucleo"].includes(id) ||
+                (id === "Storici" && mode === "units"))
                 mode = "people";
             render();
             return;
@@ -4911,7 +4980,7 @@ async function more(a, id, d) {
             return;
         }
         case "leave":
-            modal("Termina appartenenza", "<p>La residenza e le proprietà restano invariate.</p>" +
+            modal("Termina appartenenza", "<p>La residenza e le proprietà restano invariate. Se esce l’ultimo componente, il nucleo passa allo storico.</p>" +
                 input("until", "Fine esclusa", today(), "date"), "quit", "Conferma", id);
             return;
         case "quit": {
@@ -5935,7 +6004,7 @@ const indexGroup = (g) => [
     gname(g),
     ...householdMembers(g.id).flatMap((m) => {
         const p = person(m.p);
-        return [full(p), pName(p), p.alias, p.phone, p.email];
+        return [full(p), pName(p), p.alias, p.phone, p.phone2, p.email];
     }),
 ].map(norm);
 const groupMatches = (g, q) => !q || indexGroup(g).some((k) => k.includes(norm(q)));
@@ -6416,6 +6485,11 @@ async function boardAction(key) {
             l.to = today();
             l.detached = new Date().toISOString();
             l.snapshot = loc(unit(l.u));
+            for (const aux of d.links.filter((a) => a.pairedWith === l.id && active(a))) {
+                aux.detached = l.detached;
+                aux.to = l.to;
+                aux.snapshot = loc(unit(aux.u));
+            }
             undoId = "";
             await commit(d, "Abbinamento annullato. Nucleo conservato.");
             return;
@@ -6515,7 +6589,9 @@ function parcelPanel(g) {
             " · " +
             esc(p.place) +
             " · " +
-            esc(p.operator) +
+            esc([p.originalName, p.originalAddress, p.operator]
+                .filter(Boolean)
+                .join(" · ")) +
             "</small><small>Avvisi · " +
             (p.notices.map(when).join(", ") || "Nessuno") +
             "</small></div>")
@@ -6562,7 +6638,7 @@ async function parcelAction(key) {
                 kind: val("size"),
                 place: val("where") || "Da smistare",
                 received: now,
-                operator: "",
+                operator: d.operator || "",
                 notices: [],
             });
     }
@@ -6598,7 +6674,7 @@ async function parcelAction(key) {
             else {
                 p.end = now;
                 p.result = op === "done" ? "Ritirato" : "Annullato";
-                p.operator = val("operator") || "Operatore non indicato";
+                p.operator = val("operator") || d.operator || "Operatore non indicato";
             }
     }
     if (op === "save")
@@ -7185,7 +7261,7 @@ function addContact(d, h, row, placeholder = false, from = d.start) {
 }
 function seedFamilies(d) {
     d.progressive = stock(d).reduce((n, x) => Math.max(n, x.p.no), d.progressive || 0);
-    const occupied = new Set(d.members.filter((m) => active(m)).map((m) => m.h));
+    const occupied = new Set(d.members.map((m) => m.h));
     for (const g of d.groups)
         if (!g.closed && !occupied.has(g.id)) {
             const m = d.links.find((l) => l.h === g.id && active(l));
@@ -7528,7 +7604,7 @@ function packLabel(p, g, selectable = true) {
         " #" +
         p.no +
         "</strong><span><b>" +
-        esc(gname(g)) +
+        esc(p.originalName || gname(g)) +
         "</b> · " +
         esc(p.kind) +
         "<small>" +
@@ -7591,6 +7667,10 @@ function flowSession() {
 function paintFlow() {
     if (tab === 6)
         return paintStore();
+    if (who && (!group(who) || group(who).closed)) {
+        who = collector = lastTicket = flowPlace = "";
+        clearPick();
+    }
     const g = group(who), ps = (g?.parcels || []).filter((p) => !p.end), last = ps.find((p) => p.id === lastTicket);
     const content = '<section class="workFlow"><label class="find">' +
         icon("search") +
@@ -7653,10 +7733,10 @@ function paintFlow() {
         const t = norm(termFlow), n = /^#?\d+$/.test(termFlow) ? Number(termFlow.replace("#", "")) : 0;
         const gs = data.groups.filter((g) => !g.closed && (!outbound || g.parcels?.some((p) => !p.end)));
         const exact = gs.filter((g) => g.parcels?.some((p) => !p.end && (p.no === n || (t && norm(p.tracking || "") === t))));
-        const found = exact.length
+        const found = termFlow.startsWith("#") || exact.length
             ? exact
             : gs.filter((g) => groupMatches(g, t) ||
-                addresses(g.id).some((a) => norm(loc(unit(a.u))).includes(t)));
+                addresses(g.id).some((a) => unitKeys(unit(a.u)).some((k) => k.includes(t))));
         el("findFlow").innerHTML =
             who && !t
                 ? ""
@@ -7664,14 +7744,26 @@ function paintFlow() {
                     .slice(0, 12)
                     .map((g) => fb("choose/" + g.id, "users-round", esc(gname(g)) + " <small>" + esc(flowAddr(g)) + "</small>"))
                     .join("") || "<p>Nessun nucleo disponibile.</p>";
+        if (t && !termFlow.startsWith("#") && !outbound)
+            el("findFlow").insertAdjacentHTML("beforeend", btn("nine", "user-plus", "Aggiungi", "add") +
+                (found.length
+                    ? ""
+                    : "<small>Destinatario sconosciuto? Rifiuta il pacco senza registrarlo.</small>"));
         lucide.createIcons();
     }
     q.oninput = () => {
         termFlow = q.value.trim();
+        if (who) {
+            who = lastTicket = collector = flowPlace = "";
+            clearPick();
+            paintFlow();
+            return;
+        }
         matches();
     };
     q.onkeydown = (e) => {
-        if (e.key === "Enter" && el("findFlow").children.length === 1)
+        if (e.key === "Enter" &&
+            el("findFlow").querySelectorAll('[data-id^="choose/"]').length === 1)
             el("findFlow").querySelector("button")?.click();
     };
     if (el("destination"))
@@ -7751,7 +7843,15 @@ function paintStore() {
         (!storeTerm ||
             (/^#?\d+$/.test(storeTerm)
                 ? +storeTerm.replace("#", "") === p.no || p.tracking === storeTerm
-                : norm([gname(g), p.kind, whereIs(p), p.tracking, flowAddr(g)].join(" ")).includes(norm(storeTerm)))))
+                : norm([
+                    gname(g),
+                    p.kind,
+                    whereIs(p),
+                    p.tracking,
+                    p.originalName,
+                    p.originalAddress,
+                    flowAddr(g),
+                ].join(" ")).includes(norm(storeTerm)))))
         .sort((a, b) => b.p.no - a.p.no);
     const bins = data.bins || [];
     const content = (id, name, items) => '<div class="shelf" data-shelf="' +
@@ -7876,6 +7976,9 @@ function paintStore() {
 }
 async function flowAction(key) {
     const [op, id] = key.split("/"), d = copy(data), g = d.groups.find((t) => t.id === who), now = new Date().toISOString(), all = stock(d), item = all.find((x) => x.p.id === id);
+    if (["receive", "take", "complete"].includes(op) &&
+        (!g || g.closed || termFlow))
+        throw Error("Seleziona un nucleo attivo.");
     const marked = all.filter((x) => pile.has(x.p.id) && !x.p.end);
     if (["arrival", "pickup", "clear", "choose"].includes(op)) {
         if (op === "arrival" || op === "pickup")
@@ -7971,7 +8074,7 @@ async function flowAction(key) {
     }
     if (op === "inspect") {
         const { p, g } = item;
-        return info("Collo #" + p.no + " · " + gname(g), "<p>" +
+        return info("Collo #" + p.no + " · " + (p.originalName || gname(g)), "<p>" +
             esc([
                 p.kind,
                 whereIs(p),
@@ -7980,7 +8083,12 @@ async function flowAction(key) {
                 p.result,
                 p.collector,
                 p.reason,
-                p.operator,
+                p.estimatedOrigin
+                    ? "Dati ricostruiti alla migrazione"
+                    : "Alla ricezione",
+                p.originalAddress,
+                p.receivedBy && "Ricevuto da " + p.receivedBy,
+                p.closedBy && "Chiuso da " + p.closedBy,
             ]
                 .filter(Boolean)
                 .join(" · ")) +
@@ -8028,6 +8136,7 @@ async function flowAction(key) {
             p.result,
             p.end,
             p.collector,
+            p.closedBy,
         ]
             .filter(Boolean)
             .join(" · "));
@@ -8131,6 +8240,457 @@ async function flowAction(key) {
         marked.forEach((x) => x.p.notices.push(now));
         clearPick();
         return commit(d, "Avvisi registrati");
+    }
+}
+function joined(d, u) {
+    return (d.assemblies?.find((a) => active(a) && a.units.includes(u))?.units || [u]);
+}
+function prepareDirectory(d, before) {
+    if ((d.schema || 0) > 9)
+        throw Error("Archivio più recente. Aggiorna Argo.");
+    d.schema = 9;
+    const ids = new Set(d.people.map((p) => p.id)), us = new Map(d.units.map((u) => [u.id, u]));
+    const taken = new Set();
+    for (const a of (d.assemblies ??= [])) {
+        if (!active(a))
+            continue;
+        if (a.units.length < 2)
+            throw Error("Seleziona due interni diversi.");
+        for (const id of a.units) {
+            const u = us.get(id);
+            if (!u || u.retired || u.link || taken.has(id))
+                throw Error("Verifica gli interni accorpati prima della modifica.");
+            taken.add(id);
+        }
+    }
+    for (const r of d.roles)
+        if (!ids.has(r.p) || !us.has(r.u))
+            throw Error("Ruolo senza persona o unità.");
+    const known = new Set(before?.links.map((l) => l.id));
+    for (const l of [...d.links]) {
+        if (known.has(l.id) || !active(l))
+            continue;
+        for (const u of joined(d, l.u)) {
+            if (u === l.u)
+                continue;
+            if (unitGroups(u, d).some((g) => g.id !== l.h))
+                throw Error("Interni accorpati con nuclei differenti. Verifica le associazioni.");
+            if (!addresses(l.h, d).some((t) => t.u === u))
+                d.links.push({
+                    ...l,
+                    id: newId(),
+                    primary: false,
+                    u,
+                    pairedWith: l.id,
+                });
+        }
+    }
+    const previous = new Map(before?.groups.map((g) => [g.id, g]));
+    const numbers = new Set();
+    for (const g of d.groups) {
+        const old = previous.get(g.id);
+        if (!g.closed &&
+            old &&
+            !old.closed &&
+            !householdMembers(g.id, d).length &&
+            householdMembers(g.id, before).length) {
+            g.closed = today();
+            g.finalName = gname(old, before);
+            for (const l of addresses(g.id, d))
+                endAt(l, g.closed);
+        }
+        if (g.closed && g.parcels?.some((p) => !p.end))
+            throw Error("Nucleo con giacenze. Verifica prima i colli in deposito.");
+        for (const p of g.parcels || []) {
+            if (!Number.isSafeInteger(p.no) || numbers.has(p.no))
+                throw Error("Numero collo non valido o duplicato.");
+            numbers.add(p.no);
+            const prior = old?.parcels?.find((t) => t.id === p.id);
+            if (p.originalName === undefined) {
+                p.originalName = gname(g, d);
+                p.originalAddress =
+                    addresses(g.id, d)
+                        .map((l) => unitName(us.get(l.u)))
+                        .join(" · ") || "Senza interno";
+                p.estimatedOrigin = !before || !!prior;
+                p.receivedBy = p.end ? "" : p.operator;
+            }
+            if (p.end && !prior?.end)
+                p.closedBy = p.operator;
+            if (!p.end)
+                delete p.closedBy;
+        }
+    }
+}
+function relocate(d, g, uid, selected) {
+    const date = today(), returning = !!g.closed;
+    if (!uid || !liveUnits(d).some((u) => u.id === uid))
+        throw Error("Seleziona la destinazione.");
+    const target = joined(d, uid);
+    if (target.some((u) => unitGroups(u, d).some((t) => t.id !== g.id)))
+        throw Error("Destinazione occupata. Verifica i nuclei presenti.");
+    const ms = householdMembers(g.id, d);
+    const people = returning ? selected : ms.map((m) => m.p);
+    if (!people.length)
+        throw Error("Seleziona almeno un componente.");
+    if (!returning) {
+        for (const l of addresses(g.id, d))
+            endAt(l, date);
+        for (const m of ms) {
+            endAt(m, date);
+            const r = d.roles.find((r) => r.id === m.role);
+            if (r && active(r))
+                endAt(r, date);
+        }
+    }
+    g.closed = "";
+    for (const u of target)
+        d.links.push({
+            id: newId(),
+            h: g.id,
+            u,
+            primary: u === uid,
+            from: date,
+            to: "",
+        });
+    for (const pid of people) {
+        if (d.members.some((m) => m.p === pid && active(m)))
+            throw Error("Componente già in un nucleo. Verifica la sua scheda.");
+        const r = d.roles.find((r) => r.p === pid && r.kind === "Residente" && active(r)) ||
+            makeRole(pid, uid);
+        if (!target.includes(r.u))
+            throw Error("Residenza diversa. Trasferisci prima la persona.");
+        if (!d.roles.includes(r))
+            d.roles.push(r);
+        d.members.push({
+            id: newId(),
+            p: pid,
+            h: g.id,
+            from: date,
+            to: "",
+            role: r.id,
+            rank: d.members.length + 1,
+        });
+    }
+}
+function contactKeys(p) {
+    return [
+        p.first,
+        p.last,
+        p.first + p.last,
+        p.last + p.first,
+        p.phone,
+        p.phone2,
+        p.email,
+        p.alias,
+    ].map((s) => norm(s || ""));
+}
+function unitKeys(u) {
+    return [
+        unitName(u),
+        loc(u),
+        u.bell,
+        u.num,
+        [u.building, u.stairs, u.wing, u.num].join(""),
+    ].map((s) => norm(s || ""));
+}
+function lookup(raw) {
+    const t = norm(raw), q = raw.trim(), result = [];
+    if (!q)
+        return "";
+    for (const g of data.groups)
+        for (const p of g.parcels || []) {
+            if (q.replace(/^#/, "") === String(p.no) ||
+                (t && norm(p.tracking || "") === t))
+                result.push(btn("flow", parcelIcon(p.kind), "#" +
+                    p.no +
+                    " · " +
+                    esc(p.originalName || gname(g)) +
+                    (p.end ? " · Storico" : " · In deposito"), "inspect/" + p.id, "sub"));
+        }
+    if (!q.startsWith("#") && t) {
+        const hit = (keys) => keys.some((k) => k.includes(t));
+        const people = data.people.filter((p) => hit(contactKeys(p)));
+        const units = liveUnits().filter((u) => hit(unitKeys(u)));
+        const ps = new Set(people.map((p) => p.id)), us = new Set(units.map((u) => u.id));
+        const homes = new Set([
+            ...data.members.filter((m) => ps.has(m.p) && (active(m) || group(m.h).closed)),
+            ...data.links.filter((l) => us.has(l.u) && active(l)),
+        ].map((l) => l.h));
+        for (const g of data.groups
+            .filter((g) => homes.has(g.id) || norm(gname(g)).includes(t))
+            .slice(0, 4))
+            result.push(btn("house", "users", esc(gname(g) + " · " + (g.closed ? "Storico" : flowAddr(g))), g.id, "sub"));
+        for (const p of people.slice(0, 5)) {
+            const roles = data.roles.filter((r) => r.p === p.id), ms = data.members.filter((m) => m.p === p.id);
+            const state = [...roles, ...ms].some((r) => active(r))
+                ? ""
+                : ms.length || roles.length
+                    ? " · Storico"
+                    : " · Senza ruolo";
+            result.push(btn("openPerson", "user", esc(full(p) + state + (p.phone ? " · " + p.phone : "")), p.id, "sub"));
+        }
+        for (const u of units.slice(0, 3))
+            result.push(btn("openUnit", "home", esc(loc(u)), u.id, "sub"));
+        result.push(btn("nine", "user-plus", "Aggiungi «" + esc(q.slice(0, 50)) + "»", "add"));
+    }
+    return result.join("") || "<small>Nessun risultato</small>";
+}
+const sexField = (v = "") => select("sex", "Sesso", [
+    ["", "Non indicato"],
+    ["M", "Maschile"],
+    ["F", "Femminile"],
+], v);
+const tenureField = (v = "") => select("tenure", "Occupazione · solo residenti", [
+    ["", "Da verificare"],
+    ["Inquilino", "Inquilino"],
+    ["Altro", "Altro occupante"],
+], v);
+function refreshLookup(s) {
+    el("hits").innerHTML = lookup(s);
+    lucide.createIcons();
+}
+function assemblyPanel(u) {
+    const records = (data.assemblies || []).filter((a) => a.units.includes(u.id));
+    return (records
+        .map((a) => '<div class="block">' +
+        icon("link") +
+        " Interni accorpati · " +
+        esc(a.units
+            .map((id) => (unit(id) ? unitName(unit(id)) : id))
+            .join(" + ")) +
+        " · " +
+        period(a) +
+        (active(a)
+            ? btn("nine", "unlink", "Separa", "split/" + a.id, "sub")
+            : "") +
+        "</div>")
+        .join("") +
+        (!u.retired && !u.link
+            ? btn("nine", "link", "Accorpa interni", "merge/" + u.id, "sub")
+            : ""));
+}
+function promptContact(raw, p) {
+    const q = raw.trim(), phone = /^[+0-9 ()-]+$/.test(q);
+    const homes = data.groups
+        .filter((g) => !g.closed)
+        .map((g) => [g.id, gname(g) + " · " + flowAddr(g)])
+        .sort((a, b) => a[1].localeCompare(b[1], "it"));
+    modal(p ? "Riassocia " + full(p) : "Inserimento rapido", (p
+        ? ""
+        : '<div class="fields">' +
+            input("last", "Cognome", phone ? "" : q) +
+            input("first", "Nome") +
+            input("phone", "Telefono", phone ? q : "", "tel") +
+            input("email", "Email", "", "email") +
+            sexField() +
+            "</div>") +
+        input("filterHomes", "Trova nucleo esistente per nome o interno") +
+        select("family", "Nucleo", [
+            ["new", "Crea nuovo nucleo"],
+            ...(!p ? [["none", "Solo persona"]] : []),
+            ...homes,
+        ]) +
+        '<div id="newHome">' +
+        input("custom", "Nome nucleo · facoltativo") +
+        options("") +
+        "<small>Puoi assegnare l’interno in seguito.</small></div>" +
+        '<div id="similar"></div>', "nine", "Salva", "save/" + (p?.id || ""));
+    field("f-family").onchange = () => {
+        el("newHome").hidden = val("family") !== "new";
+    };
+    field("f-filterHomes").oninput = () => {
+        const q = norm(val("filterHomes"));
+        const list = field("f-family");
+        const matches = homes.filter((x) => norm(x[1]).includes(q));
+        list.replaceChildren(new Option("Crea nuovo nucleo", "new"), ...(!p ? [new Option("Solo persona", "none")] : []), ...matches.map(([id, name]) => new Option(name, id)));
+        if (q && matches.length === 1)
+            list.value = matches[0][0];
+        el("newHome").hidden = list.value !== "new";
+    };
+    if (p)
+        return;
+    function duplicates() {
+        const k = norm(val("last") + val("first")), phone = norm(val("phone")), mail = norm(val("email"));
+        const hits = data.people.filter((t) => {
+            const keys = contactKeys(t);
+            return ((k && keys.slice(0, 4).includes(k)) ||
+                (phone && keys.slice(4, 6).includes(phone)) ||
+                (mail && keys[6] === mail));
+        });
+        el("similar").innerHTML = hits.length
+            ? "<p>Contatti simili, anche storici</p>" +
+                hits
+                    .slice(0, 8)
+                    .map((t) => btn("openPerson", "user", esc(full(t) + " · " + t.phone), t.id, "sub"))
+                    .join("") +
+                '<label><input id="different" type="checkbox">Confermo che è un’altra persona</label>'
+            : "";
+        lucide.createIcons();
+    }
+    for (const k of ["last", "first", "phone", "email"])
+        field("f-" + k).oninput = duplicates;
+    duplicates();
+}
+async function actionNine(key, d) {
+    const [op, id] = key.split("/");
+    const g = d.groups.find((t) => t.id === id);
+    if (op === "find") {
+        info("Ricerca universale", input("global", "Nome, telefono, interno, citofono o #collo") +
+            '<div class="hits" id="hits"></div>');
+        field("f-global").oninput = () => refreshLookup(val("global"));
+        field("f-global").focus();
+        return;
+    }
+    if (op === "add" && tab === 4 && dirtyLive())
+        throw Error("Salva prima la struttura degli edifici.");
+    if (op === "add")
+        return promptContact(editor.open && el("f-global")
+            ? val("global")
+            : tab === 5
+                ? termFlow
+                : search);
+    if (op === "again")
+        return promptContact("", person(id));
+    if (op === "save") {
+        if (el("different") && !field("different").checked)
+            throw Error("Verifica i contatti esistenti prima di creare una nuova scheda.");
+        const choice = val("family"), pid = id || newId();
+        if (!id) {
+            const last = val("last") || (choice === "new" ? val("custom") : "");
+            if (!last && !val("first"))
+                throw Error("Indica almeno un cognome, un nome o il nome del nuovo nucleo.");
+            d.people.push({
+                id: pid,
+                last,
+                first: val("first"),
+                phone: val("phone"),
+                phone2: "",
+                email: val("email"),
+                sex: val("sex"),
+                alias: "",
+                notes: "",
+                source: "",
+                placeholder: !val("first") ? "provvisorio" : "",
+            });
+        }
+        if (choice === "none") {
+            await commit(d, "Contatto salvato");
+            return showPerson(pid);
+        }
+        const h = choice === "new" ? newId() : choice;
+        const uid = choice === "new" ? val("u") : addresses(h, d)[0]?.u;
+        if (choice === "new") {
+            d.groups.push({
+                id: h,
+                custom: val("custom"),
+                finalName: "",
+                closed: "",
+                notes: "",
+            });
+            if (uid)
+                for (const u of joined(d, uid))
+                    d.links.push({
+                        id: newId(),
+                        h,
+                        u,
+                        from: today(),
+                        to: "",
+                        primary: u === uid,
+                    });
+        }
+        if (d.members.some((m) => m.p === pid && active(m)))
+            throw Error("Persona già associata.");
+        if (uid) {
+            const r = d.roles.find((r) => r.p === pid && r.kind === "Residente" && active(r)) || makeRole(pid, uid);
+            if (!addresses(h, d).some((l) => l.u === r.u))
+                throw Error("Trasferisci prima la residenza.");
+            if (!d.roles.includes(r))
+                d.roles.push(r);
+            d.members.push({
+                id: newId(),
+                p: pid,
+                h,
+                role: r.id,
+                rank: d.members.length + 1,
+                from: today(),
+                to: "",
+            });
+        }
+        else
+            d.members.push({
+                id: newId(),
+                p: pid,
+                h,
+                role: "",
+                rank: d.members.length + 1,
+                from: today(),
+                to: "",
+            });
+        await commit(d, "Anagrafica aggiornata");
+        if (tab === 5 && !outbound)
+            return flowAction("choose/" + h);
+        return showHouse(h);
+    }
+    if (op === "move") {
+        const former = [
+            ...new Set(d.members.filter((m) => m.h === id).map((m) => m.p)),
+        ];
+        return modal(g.closed ? "Riattiva nucleo" : "Trasferisci nucleo", "<p>" +
+            esc(gname(g, d)) +
+            " · Da oggi. Proprietà e storico restano invariati.</p>" +
+            options("") +
+            (g.closed
+                ? "<h3>Chi rientra?</h3>" +
+                    former
+                        .map((pid) => '<label><input type="checkbox" name="returning" value="' +
+                        esc(pid) +
+                        '">' +
+                        esc(full(person(pid))) +
+                        "</label>")
+                        .join("")
+                : "<p>Si spostano tutti i componenti attuali. Si chiudono i precedenti collegamenti abitativi.</p>"), "nine", "Conferma", "relocate/" + id);
+    }
+    if (op === "relocate") {
+        relocate(d, g, val("u"), Array.from(editor.querySelectorAll("input[name=returning]:checked"), (n) => n.value));
+        await commit(d, "Residenza aggiornata");
+        return showHouse(id);
+    }
+    if (op === "merge")
+        return modal("Accorpa con " + unitName(unit(id)), "<p>Conserva i due interni e le proprietà separate. L’eventuale nucleo abiterà entrambi.</p>" +
+            options(""), "nine", "Accorpa", "pair/" + id);
+    if (op === "pair") {
+        const a = joined(d, id), b = joined(d, val("u"));
+        if (!val("u") || a.includes(val("u")))
+            throw Error("Seleziona un altro interno.");
+        const units = [...a, ...b], hs = new Set(units.flatMap((u) => unitGroups(u, d).map((t) => t.id)));
+        if (hs.size > 1)
+            throw Error("Ci sono nuclei diversi. Verifica prima le associazioni.");
+        for (const x of d.assemblies || [])
+            if (active(x) && x.units.some((u) => units.includes(u)))
+                endAt(x, today());
+        (d.assemblies ??= []).push({ units, id: newId(), from: today(), to: "" });
+        for (const h of hs)
+            for (const u of units)
+                if (!addresses(h, d).some((l) => l.u === u))
+                    d.links.push({
+                        id: newId(),
+                        h,
+                        u,
+                        from: today(),
+                        to: "",
+                        primary: false,
+                    });
+        await commit(d, "Interni accorpati");
+        return showUnit(id);
+    }
+    if (op === "split") {
+        if (!confirm("Separare gli interni? I collegamenti dei nuclei rimangono e si possono modificare dalla scheda nucleo."))
+            return;
+        const a = d.assemblies.find((a) => a.id === id);
+        endAt(a, today());
+        await commit(d, "Interni separati");
+        showUnit(a.units[0]);
     }
 }
 const labels = {
