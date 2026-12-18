@@ -3007,6 +3007,72 @@ body main .compactKeys header svg.ring{width:36px;height:40px}
 #kUnits{display:flex;gap:5px;flex-wrap:wrap;max-height:135px;overflow:auto}
 .kSheet :is(#kUnits,#kMatch):empty{display:none}
 @media(max-width:600px){.kNav,.kTools>.line{display:flex;flex-wrap:wrap}.kNav button,.kTools button,#kBody .kHeadline button{font-size:12px;padding:7px 6px}.kNav button svg{display:none}#kBody .kHeadline>.line{margin:0;flex-wrap:wrap}.kTools>label{flex:1 1 100%!important}}
+@media screen{
+#edit .argoHeading{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;padding:0 0 9px;border-bottom:1px solid var(--edge);margin:0 0 10px}
+#edit .argoHeading h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+#edit .argoHeading h2 svg{flex:none;color:var(--teal)}
+#edit .argoHeading button{flex:none;margin:0;padding:7px;min-height:32px}
+#edit:has(.kCard){width:min(580px,95vw);max-width:95vw;max-height:93dvh;padding:14px;box-sizing:border-box;height:fit-content}
+.kCard{display:grid;gap:8px;min-width:0}
+#edit .kCard section{margin:0;border:1px solid var(--edge);border-radius:11px;padding:10px 12px;min-width:0;box-shadow:none}
+#edit .kCard h3{margin:0;font-size:13px;font-weight:750}
+.kTop,.kOps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kTop{justify-content:space-between}
+.kTop strong{font-size:17px}
+.kOps{margin-top:7px}
+#edit .kCard button{font-size:13px;padding:6px 9px;min-height:32px;margin:0}
+.kFacts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+.kFacts>div{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px}
+.kFacts svg{flex:none;color:var(--teal)}
+.kFacts small{display:block;font-size:11px;opacity:.8}
+.kFacts button{justify-self:start}
+.kCard details{font-size:13px;margin-top:6px}
+.kEvent{display:grid;grid-template-columns:105px 1fr 1fr;gap:6px;border-top:1px solid var(--edge);padding:6px 0;font-size:12px;line-height:1.3}
+.kEvent:first-of-type{margin-top:5px}
+.kPermanent{font-size:11px;opacity:.78;overflow-wrap:anywhere}
+.kCard .kLoan{border-left:4px solid #e08b1e!important;font-size:14px}
+.kStatus{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;line-height:1.4}
+.kStatus i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;background:#159564}
+.kStatus.archived i{background:#89929e}
+.kStatus.loan i{background:#ed8b16}
+.kStatus.lost i{background:#d33c41}
+.kNav{justify-content:flex-start}
+.kFilterPanel{padding:9px 12px;border:1px solid var(--edge);border-radius:10px;margin:10px 0}
+.kFilterPanel>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
+.kFilterPanel label{min-width:0;margin:6px 0 0}
+.kFilterPanel input{min-width:0;width:100%;margin:3px 0}
+.kMobile{display:none}
+#kBody .kDesktop td{padding:6px 8px}
+#kBody .kDesktop td:nth-child(2),#kBody .kDesktop td:nth-child(3){white-space:normal;overflow-wrap:anywhere;min-width:120px;max-width:250px}
+@media(max-width:850px){
+.kDesktop{display:none}
+.kMobile{display:grid;gap:7px;min-width:0}
+.kMobile>.line{align-items:center;justify-content:flex-start;margin:0;gap:6px}
+.kMobile>.line label{display:flex;gap:6px;align-items:center;font-size:12px;margin:0}
+.kMobile>.line select{width:auto;max-width:38vw;margin:0;font-size:13px}
+.kMobile>.line button{padding:7px;font-size:12px}
+.kRow{border:1px solid var(--edge);background:var(--paper);border-radius:10px;padding:10px 12px;margin:0;overflow-wrap:anywhere}
+.kRow summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 6px;font-size:13px}
+.kRow summary>span:first-child{font-weight:750}
+.kRow summary>span:nth-child(2){font-size:12px;max-width:35vw}
+.kRow summary small{grid-column:1/-1;font-size:12px;display:flex;justify-content:space-between}
+.kRow summary small:after{content:"Dettagli ⌄";color:var(--teal);margin-left:7px;white-space:nowrap}
+.kRow[open] summary small:after{content:"Chiudi ⌃"}
+.kRow>div{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13px}
+.kRow footer{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;margin:8px 0 0;padding-top:8px}
+.kRow footer button{font-size:13px;padding:7px}
+}
+@media(max-width:560px){
+#edit:has(.kCard){padding:9px}
+#edit .argoHeading h2{font-size:16px}
+#edit .kCard section{padding:8px}
+#edit .kCard button{font-size:12px;padding:6px}
+.kFacts{gap:7px}
+.kEvent{grid-template-columns:94px minmax(0,1fr);font-size:12px;gap:1px 5px}
+.kEvent span{grid-column:2}
+.kFilterPanel>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+}
 </style>
 <style>
 #demoBar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#e2f5ef;color:#07584e;padding:5px 12px;font:600 13px system-ui;border-radius:10px;margin-bottom:8px}
@@ -3297,9 +3363,9 @@ function argoFixture() {
 }
 
 async function initializePreview() {
-  document.getElementById("mode").textContent = "Prova · 0.19.0";
+  document.getElementById("mode").textContent = "Prova · 0.20.0";
   document.getElementById("note").textContent =
-    "Archivio locale · 0.19.0. Le copie locali si perdono se cancelli i dati del browser.";
+    "Archivio locale · 0.20.0. Le copie locali si perdono se cancelli i dati del browser.";
 
   const uid = newId;
   const db = await new Promise((ok, fail) => {
@@ -3905,8 +3971,8 @@ function errorBox(e) {
 }
 function modal(title, html, action, text = "Salva", id = "") {
     editor.innerHTML =
-        '<div class="line"><h2>' +
-            esc(title) +
+        '<div class="line argoHeading"><h2 id="argoDialogTitle">' +
+            icon(title.startsWith("Scheda chiave") ? "key-round" : title.startsWith("Modulo") ? "file-text" : "panel-top") + esc(title || "Dettagli") +
             "</h2>" +
             btn("close", "x", "Chiudi", "", "sub") +
             '</div><div id="warning" role="alert"></div>' +
@@ -3915,6 +3981,7 @@ function modal(title, html, action, text = "Salva", id = "") {
             btn("close", "arrow-left", "Annulla", "", "sub") +
             btn(action, "check", text, id) +
             "</footer>";
+    editor.setAttribute("aria-labelledby", "argoDialogTitle");
     if (!editor.open)
         editor.showModal();
     editor.scrollTop = 0;
@@ -4105,7 +4172,7 @@ async function action(a, id) {
         }
     }
     if (a === "about")
-        return info("ARGO · Contatti e sostegno", '<p>ARGO 0.19.0 · Il nome ricorda Argo Panopte, il custode dai cento occhi.</p><p><b>Claudio Passari</b> · Passari Lab</p>' +
+        return info("ARGO · Contatti e sostegno", '<p>ARGO 0.20.0 · Il nome ricorda Argo Panopte, il custode dai cento occhi.</p><p><b>Claudio Passari</b> · Passari Lab</p>' +
             '<p>Per domande o suggerimenti, scrivimi a <a href="mailto:passari.lab@gmail.com">passari.lab@gmail.com</a>.</p>' +
             "<p>Puoi contattarmi anche se desideri sostenere il mio lavoro con un contributo volontario. Mi aiuterai a migliorare il programma e a sviluppare altri software.</p>" +
             "<p>Non posso garantire una risposta o assistenza. Il contributo non dà diritto a servizi o vantaggi.</p>");
@@ -5078,12 +5145,13 @@ function attachRole(d, p) {
 }
 function info(title, html) {
     editor.innerHTML =
-        '<div class="line"><h2>' +
-            esc(title) +
+        '<div class="line argoHeading"><h2 id="argoDialogTitle">' +
+            icon(title.startsWith("Scheda chiave") ? "key-round" : title.startsWith("Modulo") ? "file-text" : "panel-top") + esc(title || "Dettagli") +
             "</h2>" +
             btn("close", "x", "Chiudi", "", "sub") +
             '</div><div id="warning"></div>' +
             html;
+    editor.setAttribute("aria-labelledby", "argoDialogTitle");
     if (!editor.open)
         editor.showModal();
     editor.scrollTop = 0;
@@ -5095,7 +5163,7 @@ function showPerson(id) {
         .filter((m) => m.p === id)
         .map((m) => btn("house", "users", esc(gname(group(m.h))) + " · " + statusOf(m), m.h, "sub"))
         .join("");
-    info(pName(p), badge("person", "Persona", "user") + lotLinked("a:" + id) +
+    info("Scheda persona · " + pName(p), badge("person", "Persona", "user") + lotLinked("a:" + id) +
         (data.members.some((m) => m.p === id && active(m)) &&
             !data.roles.some((r) => r.p === id && r.kind === "Residente" && active(r))
             ? movementButtons(id)
@@ -5118,7 +5186,7 @@ function showHouse(id, selected = "") {
     const roles = data.roles.filter((r) => r.kind === "Proprietario" &&
         links.some((l) => l.u === r.u && active(l)) &&
         active(r));
-    info(gname(g), badge("family", "Nucleo abitativo", "users-round") + lotLinked("g:" + id) +
+    info("Scheda nucleo · " + gname(g), badge("family", "Nucleo abitativo", "users-round") + lotLinked("g:" + id) +
         '<div class="line"><span class="state ' +
         (g.closed ? "past" : "") +
         '">' +
@@ -10628,6 +10696,7 @@ const keyRoot = (s, d = data) => s.parent ? keyGet(s.parent, d) : s;
 const keyBlocked = (s, d = data) => s.ring && s.state === kHere && keyParts(s, d).some((t) => t.state !== kHere);
 const keyState = (s, d = data) => keyBlocked(s, d) ? "Mazzo incompleto" : s.state;
 const keyLog = (s, what, note = "") => s.events.push({
+    owner: s.origin,
     code: s.title,
     keyName: s.name,
     what,
@@ -10869,33 +10938,28 @@ function keyExamples(d) {
 }
 const serviceBtn = (id, label, ic, c = "sub") => btn("service", ic, label, id, c);
 const kb = serviceBtn;
-const keyMark = (s) => '<span class="kMark ' +
-    (s.state === kLost
-        ? "missing"
-        : s.state === kOut || keyBlocked(s)
-            ? "away"
-            : "") +
-    '">' +
-    icon(s.state === kLost
-        ? "search-x"
-        : s.state === kOut
-            ? "clock"
-            : keyBlocked(s)
-                ? "triangle-alert"
-                : "circle-check") +
-    esc(keyState(s)) +
-    "</span>";
+function keyMark(s) {
+    const lost = s.state.startsWith("Smarri"), old = svcClosed(s);
+    const tone = lost
+        ? "lost"
+        : old
+            ? "archived"
+            : s.state === kOut
+                ? "loan"
+                : "active";
+    return ('<span class="kStatus ' +
+        tone +
+        '"><i aria-hidden="true"></i>' +
+        esc(old && !lost ? "Archiviata · " + s.state : s.state) +
+        "</span>");
+}
 function keyDoc(s) {
     const peers = kPeers(s), docs = lot(data).documents || {};
     const ref = peers.find((x) => docs["s:" + x.id]?.files?.at(-1)?.scope === keyScope(s, data)) ||
         peers.find((x) => docs["s:" + x.id]) ||
         peers[0];
-    const file = docs["s:" + ref.id]?.files?.at(-1);
-    return ob("doc/s:" + ref.id, file ? "file-check" : "file-text", file
-        ? file.scope === keyScope(s, data)
-            ? "Scansione"
-            : "Verifica modulo"
-        : "Custodia", file && file.scope === keyScope(s, data) ? "sub kSigned" : "plain");
+    const signed = docs["s:" + ref.id]?.files?.at(-1)?.scope === keyScope(s, data);
+    return ob("doc/s:" + ref.id, signed ? "file-check" : "file-text", "Modulo", signed ? "sub kSigned" : "plain");
 }
 function keyArt(ring) {
     return ('<svg class="keyArt ' +
@@ -10946,51 +11010,85 @@ function familyServices(g) {
         "</section>");
 }
 let kLoans = false, kGrouped = true, kLoanStatus = "";
+let kAll = false, kPage = 0, kFocus = "", kTimeline = false, kFilters = {};
+function kReset() {
+    kPage = 0;
+    kFocus = keyTerm = keyFilter = kLoanStatus = "";
+    kFilters = {};
+    kTimeline = false;
+    kAll = keyPast = false;
+    kLoans = false;
+    keySort = 0;
+    keyDir = 1;
+}
 function servicePage() {
     document.querySelector("h1").textContent = "Chiavi";
     const mode = (op, name, ic, active) => kb(op, name, ic, active ? "" : "sub");
+    const f = (id, label, type = "search") => input("kf" + id, label, kFilters[id] || "", type);
+    const current = keyGet(kFocus);
     el("desk").innerHTML =
         '<div class="line keyActions">' +
             kb("inventory", "Inventario", "clipboard-check") +
             kb("new", "Nuova chiave", "plus", "") +
             '</div><div class="line kNav">' +
-            mode("active", "Attive", "key-round", !keyPast && !kLoans) +
-            mode("past", "Archivio chiavi", "archive", keyPast) +
+            mode("active", "Elenco chiavi", "key-round", !kLoans) +
             mode("ledger", "Registro prestiti", "history", kLoans) +
-            '</div><div class="line kTools">' +
+            "</div>" +
+            (current
+                ? '<div class="line keyScope"><b>' +
+                    esc((kTimeline ? "Movimenti · " : "Prestiti · ") + keyStamp(current)) +
+                    "</b>" +
+                    kb("reset", "Rimuovi filtro", "x", "sub") +
+                    "</div>"
+                : "") +
+            '<div class="line kTools">' +
             input("keyFind", kLoans
-                ? "Cerca chiave, nominativo, operatore o data"
-                : "Cerca codice, titolare, chiave o ubicazione", keyTerm, "search") +
+                ? "Cerca chiave, titolare o persona"
+                : kTimeline
+                    ? "Cerca nei movimenti"
+                    : "Cerca codice, titolare, chiave o ubicazione", keyTerm, "search") +
             (kLoans
                 ? select("status", "Prestiti", choices(["Tutti", "Aperti", "Conclusi", "Smarrita"]), kLoanStatus)
-                : keyPast
-                    ? select("status", "Esito", choices([
-                        "Tutti",
-                        "Restituita",
-                        "Sostituita",
-                        "Distrutta",
-                        "Smarrita",
-                        "Archiviata",
-                    ]), keyFilter)
+                : kTimeline
+                    ? ""
                     : "<div class=line>" +
                         mode("table", "Tabella", "table-2", keyTable) +
                         mode("single", "Singole", "layout-grid", !keyTable && !kGrouped) +
                         mode("board", "Portachiavi", "layers", !keyTable && kGrouped) +
                         "</div>") +
-            "</div><div id=kBody></div>";
+            "</div>" +
+            (kLoans
+                ? "<details class=kFilterPanel " +
+                    (Object.values(kFilters).some(Boolean) ? "open" : "") +
+                    "><summary>Filtri per periodo, chiave, titolare e persone</summary><div>" +
+                    f("from", "Prestito dal", "date") +
+                    f("to", "Al", "date") +
+                    f("key", "Chiave") +
+                    f("owner", "Titolare") +
+                    f("who", "Ritirante") +
+                    f("back", "Restituita da") +
+                    f("user", "Operatore") +
+                    "</div></details>"
+                : "") +
+            "<div id=kBody></div>";
     field("f-keyFind").oninput = () => {
         keyTerm = val("keyFind");
+        kPage = 0;
         keyDraw();
     };
-    if (kLoans || keyPast)
+    if (kLoans) {
         field("f-status").onchange = () => {
-            const v = val("status");
-            if (kLoans)
-                kLoanStatus = v;
-            else
-                keyFilter = v === "Tutti" ? "" : v;
+            kLoanStatus = val("status");
+            kPage = 0;
             keyDraw();
         };
+        for (const id of ["from", "to", "key", "owner", "who", "back", "user"])
+            field("f-kf" + id).oninput = () => {
+                kFilters[id] = val("kf" + id);
+                kPage = 0;
+                keyDraw();
+            };
+    }
     keyDraw();
     if (!keyList().length && data.groups.some(g=>!g.closed&&addresses(g.id,data).length)){
       const sample=document.createElement('button');
@@ -11028,6 +11126,7 @@ function keyLoans() {
                     : status === "Aperti"
                         ? "Aperto"
                         : status,
+                pending?.owner || kOwner(s),
             ];
             const sort = values.slice();
             sort[3] = start;
@@ -11048,48 +11147,24 @@ function keyLoans() {
     return rows;
 }
 function keyDraw() {
-    const all = keyList().filter((s) => !s.ring && svcClosed(s) === keyPast);
-    const q = norm(keyTerm);
-    const fits = (s, values) => !q ||
-        norm([
-            s.id,
-            kOwner(s),
-            ...values,
-            s.description,
-            s.subjectType,
-            s.location,
-        ].join(" ")).includes(q);
-    let rows = kLoans
-        ? keyLoans().filter((r) => (!kLoanStatus ||
-            kLoanStatus === "Tutti" ||
-            r.status === kLoanStatus) &&
-            fits(r.s, r.values))
-        : all
-            .map((s) => {
-            const start = s.events[0].at, end = s.events.at(-1).at;
-            const values = [
-                s.title,
-                kOwner(s),
-                s.name,
-                kUnit(s),
-                s.location,
-                s.state,
-                ...(keyPast
-                    ? [when(start), when(end), s.events.at(-1).by]
-                    : [s.who || "", s.due ? when(s.due) : ""]),
-            ];
-            const sort = values.slice();
-            if (keyPast) {
-                sort[6] = start;
-                sort[7] = end;
-            }
-            else
-                sort[7] = s.due;
-            return { s, values, sort, status: s.state };
-        })
-            .filter((r) => (!keyFilter || r.status === keyFilter) && fits(r.s, r.values));
-    const labels = kLoans
-        ? [
+    const keys = keyList().filter((s) => !s.ring), q = norm(keyTerm);
+    const fits = (s, v) => !q || norm([s.id, ...v].join(" ")).includes(q);
+    let rows = [];
+    let labels = [];
+    const current = keyGet(kFocus);
+    if (kTimeline && current) {
+        labels = ["Data e ora", "Movimento", "Dettagli", "Operatore"];
+        rows = current.events
+            .map((e) => ({
+            s: current,
+            status: "",
+            values: [when(e.at), e.what, e.note, e.by],
+            sort: [e.at, e.what, e.note, e.by],
+        }))
+            .filter((r) => fits(r.s, r.values));
+    }
+    else if (kLoans) {
+        labels = [
             "Codice",
             "Chiave",
             "Consegnata a",
@@ -11099,45 +11174,109 @@ function keyDraw() {
             "Rientro / esito",
             "Operatore rientro",
             "Stato",
-        ]
-        : [
+            "Titolare",
+        ];
+        const match = (id, v) => !kFilters[id] || norm(v).includes(norm(kFilters[id]));
+        rows = keyLoans().filter((r) => {
+            const v = r.values, at = Date.parse(r.sort[3]);
+            return ((!kFocus || r.s.id === kFocus) &&
+                (!kLoanStatus || kLoanStatus === "Tutti" || r.status === kLoanStatus) &&
+                fits(r.s, v) &&
+                match("key", v[0] + " " + v[1]) &&
+                match("owner", v[9]) &&
+                match("who", v[2]) &&
+                match("back", v[5]) &&
+                match("user", v[4] + " " + v[7]) &&
+                (!kFilters.from || at >= Date.parse(kFilters.from + "T00:00:00")) &&
+                (!kFilters.to || at <= Date.parse(kFilters.to + "T23:59:59.999")));
+        });
+    }
+    else {
+        labels = [
             "Codice",
             "Titolare",
             "Chiave",
+            "Stato",
             "Unità",
             "Ubicazione",
-            "Stato",
-            ...(keyPast
-                ? ["Creazione", "Archiviazione", "Operatore"]
-                : ["Ritirante", "Avviso"]),
+            "Ritirante",
+            "Avviso",
+            "Creazione",
+            "Archiviazione",
+            "Operatore",
         ];
+        rows = keys
+            .filter((s) => kAll || svcClosed(s) === keyPast)
+            .map((s) => {
+            const start = s.events[0].at, last = s.events.at(-1), end = svcClosed(s) ? last.at : "";
+            const values = [
+                s.title,
+                kOwner(s),
+                s.name,
+                s.state,
+                kUnit(s),
+                s.location,
+                s.who || "",
+                s.due ? when(s.due) : "",
+                when(start),
+                end ? when(end) : "",
+                last.by,
+            ];
+            const sort = values.slice();
+            sort[7] = s.due;
+            sort[8] = start;
+            sort[9] = end;
+            return { s, values, sort, status: s.state };
+        })
+            .filter((r) => fits(r.s, r.values));
+    }
     const more = (s) => kb("more/" + s.id, "Altro", "ellipsis", "plain");
-    const action = (s) => keyPast
+    const action = (s) => svcClosed(s)
         ? s.state.startsWith("Smarri")
             ? kb("found/" + s.id, "Ritrovata", "undo-2")
-            : keyDo(s)
+            : kb("view/" + s.id, "Scheda", "history", "plain")
         : keyDo(s) + more(s);
     const head = '<div class="line kHeadline"><div class=line>' +
-        (!kLoans && !keyPast
-            ? ["Tutte", kHere, kOut]
-                .map((t, j) => kb("filter/" + j, t + " · " + all.filter((s) => !j || s.state === t).length, ["key-round", "circle-check", "clock"][j], keyFilter === (j ? t : "") ? "" : "sub"))
+        (!kLoans && !kTimeline
+            ? ["Attive", "Archiviate", "Tutte"]
+                .map((t, j) => kb("filter/" + j, t +
+                " · " +
+                keys.filter((s) => j === 2 || svcClosed(s) === (j === 1))
+                    .length, ["key-round", "archive", "layers"][j], j === (kAll ? 2 : keyPast ? 1 : 0) ? "" : "sub"))
                 .join("")
             : "") +
         "</div><small>" +
         rows.length +
         " " +
-        (kLoans ? "prestiti" : "chiavi") +
+        (kLoans ? "prestiti" : kTimeline ? "movimenti" : "chiavi") +
         "</small>" +
         kb("reset", "Azzera filtri", "rotate-ccw", "plain") +
         "</div>";
     let body = "";
-    if (kLoans || keyTable || keyPast) {
+    if (kTimeline || kLoans || keyTable) {
+        const pages = Math.max(1, Math.ceil(rows.length / 30));
+        kPage = Math.max(0, Math.min(pages - 1, kPage));
         rows.sort((a, b) => keyDir *
             (a.sort[keySort] || "").localeCompare(b.sort[keySort] || "", "it", {
                 numeric: true,
             }));
+        const part = rows.slice(kPage * 30, kPage * 30 + 30);
+        const cell = (r, i) => kTimeline
+            ? esc(r.values[i])
+            : i === 0
+                ? kb("view/" + r.s.id, esc(r.values[0]), "key-round", "plain")
+                : !kLoans && i === 3
+                    ? keyMark(r.s)
+                    : esc(r.values[i]);
+        const buttons = (r) => kTimeline
+            ? ""
+            : kLoans
+                ? r.status === "Aperti"
+                    ? keyDo(r.s)
+                    : kb("view/" + r.s.id, "Scheda", "history", "plain")
+                : action(r.s);
         body =
-            "<div class=officeScroll><table><thead><tr>" +
+            '<div class="officeScroll kDesktop"><table><thead><tr>' +
                 labels
                     .map((t, i) => "<th>" +
                     kb("sort/" + i, t, keySort === i
@@ -11147,31 +11286,73 @@ function keyDraw() {
                         : "arrow-up-down", "plain") +
                     "</th>")
                     .join("") +
-                (kLoans ? "<th>Azioni</th>" : "<th>Modulo</th><th>Azioni</th>") +
+                (kTimeline ? "" : (kLoans ? "" : "<th>Modulo</th>") + "<th>Azioni</th>") +
                 "</tr></thead><tbody>" +
-                rows
-                    .map(({ s, values, status }) => '<tr data-kk="' +
-                    s.id +
+                part
+                    .map((r) => '<tr data-kk="' +
+                    r.s.id +
                     '">' +
-                    values
-                        .map((v, i) => "<td>" +
-                        (i === 0
-                            ? kb("view/" + s.id, esc(v), "key-round", "plain")
-                            : !kLoans && i === 5
-                                ? keyMark(s)
-                                : esc(v)) +
-                        "</td>")
-                        .join("") +
-                    (kLoans
-                        ? "<td>" +
-                            (status === "Aperti"
-                                ? keyDo(s)
-                                : kb("view/" + s.id, "Scheda", "history", "plain")) +
-                            "</td>"
-                        : "<td>" + keyDoc(s) + "</td><td>" + action(s) + "</td>") +
+                    r.values.map((v, i) => "<td>" + cell(r, i) + "</td>").join("") +
+                    (kTimeline
+                        ? ""
+                        : (kLoans ? "" : "<td>" + keyDoc(r.s) + "</td>") +
+                            "<td>" +
+                            buttons(r) +
+                            "</td>") +
                     "</tr>")
                     .join("") +
                 "</tbody></table></div>";
+        body +=
+            "<div class=kMobile><div class=line>" +
+                select("kSort", "Ordina per", labels.map((t, i) => [String(i), t]), String(keySort)) +
+                kb("sort/" + keySort, keyDir > 0 ? "Crescente" : "Decrescente", keyDir > 0 ? "arrow-up" : "arrow-down") +
+                "</div>" +
+                part
+                    .map((r) => "<details class=kRow><summary><span>" +
+                    esc(r.values[0]) +
+                    " · " +
+                    esc(r.values[kLoans || kTimeline ? 1 : 2]) +
+                    "</span><span>" +
+                    (kTimeline
+                        ? esc(r.values[3])
+                        : kLoans
+                            ? esc(r.values[8])
+                            : keyMark(r.s)) +
+                    "</span><small>" +
+                    esc(kTimeline
+                        ? r.values[2]
+                        : kLoans
+                            ? r.values[2] + " · " + r.values[3]
+                            : r.values[1]) +
+                    "</small></summary>" +
+                    r.values
+                        .map((v, i) => v ? "<div><b>" + labels[i] + "</b>" + esc(v) + "</div>" : "")
+                        .join("") +
+                    (kTimeline
+                        ? ""
+                        : "<footer>" +
+                            kb("view/" + r.s.id, "Scheda", "key-round") +
+                            (!kLoans
+                                ? keyDoc(r.s) + action(r.s)
+                                : r.status === "Aperti"
+                                    ? keyDo(r.s)
+                                    : "") +
+                            "</footer>") +
+                    "</details>")
+                    .join("") +
+                "</div>";
+        if (pages > 1)
+            body +=
+                "<div class=line>" +
+                    (kPage ? kb("page/" + (kPage - 1), "Precedente", "chevron-left") : "") +
+                    " Pagina " +
+                    (kPage + 1) +
+                    " di " +
+                    pages +
+                    (kPage + 1 < pages
+                        ? kb("page/" + (kPage + 1), "Successiva", "chevron-right")
+                        : "") +
+                    "</div>";
     }
     else {
         const groups = new Map();
@@ -11218,6 +11399,14 @@ function keyDraw() {
             (rows.length
                 ? body
                 : "<p class=officeBox>Nessun risultato in questa vista.</p>");
+    const sortField = field("f-kSort");
+    if (sortField)
+        sortField.onchange = () => {
+            keySort = +val("kSort");
+            keyDir = 1;
+            kPage = 0;
+            keyDraw();
+        };
     el("kBody").oncontextmenu = (e) => {
         const target = e.target.closest("[data-kk]");
         if (!target)
@@ -11239,78 +11428,79 @@ const kTime = (s) => [s.due, s.shift]
     .map((t) => when(t))
     .join(" · ");
 function keyView(s) {
-    const old = svcClosed(s), peers = kPeers(s);
-    info(keyStamp(s), "<section class=kSheet><div class=line>" +
-        keyArt(false) +
+    const old = svcClosed(s), link = (op, name, ic) => kb(op + "/" + s.id, name, ic);
+    const related = keyList().filter((t) => t.previous === s.id || t.id === s.previous);
+    const recent = s.events
+        .slice(-5)
+        .reverse()
+        .map((e) => "<div class=kEvent><time>" +
+        when(e.at) +
+        "</time><b>" +
+        esc(e.what) +
+        "</b><span>" +
+        esc(e.note || e.by) +
+        "</span></div>")
+        .join("");
+    const datum = (label, v, ic) => "<div>" +
+        icon(ic) +
+        "<span><small>" +
+        label +
+        "</small>" +
+        esc(v || "—") +
+        "</span></div>";
+    info("Scheda chiave · " + s.title, "<div class=kCard><section><div class=kTop><strong>" +
+        esc(s.name) +
+        "</strong>" +
         keyMark(s) +
-        (old
-            ? s.state.startsWith("Smarri")
-                ? kb("found/" + s.id, "Ritrovata", "undo-2")
-                : ""
-            : keyDo(s) + kb("more/" + s.id, "Altre azioni", "ellipsis")) +
-        "</div><small>ID permanente · " +
-        esc(s.id) +
-        "</small><section class=officeBox><b>" +
-        esc(kOwner(s)) +
-        "</b>" +
-        esc([s.subjectType, kUnit(s), s.location, s.description]
-            .filter(Boolean)
-            .join(" · ")) +
-        (s.needsOwner ? "<strong>Titolare da verificare</strong>" : "") +
-        (s.who
-            ? "<p>Consegnata a " +
-                esc([
-                    s.who,
-                    s.lentAt ? when(s.lentAt) : "",
-                    s.due ? "Avviso " + kTime(s) : "",
-                ]
-                    .filter(Boolean)
-                    .join(" · ")) +
-                "</p>"
-            : "") +
-        "<div class=line>" +
+        "</div><div class=kFacts>" +
+        datum("Titolare", kOwner(s), "users") +
+        datum("Unità abitativa", kUnit(s), "house") +
+        datum("Ubicazione", s.location, "map-pin") +
         keyDoc(s) +
-        (s.legacyRing
-            ? ob("doc/s:" + s.legacyRing, "file-text", "Modulo precedente", "plain")
-            : "") +
-        (!old && s.state === kHere
-            ? kb("edit/" + s.id, "Modifica", "pencil")
-            : "") +
-        "</div></section>" +
-        (peers.length > 1
-            ? "<section class=officeBox><b>Altre chiavi dello stesso titolare</b>" +
-                peers
-                    .filter((t) => t !== s)
-                    .map((t) => kb("view/" + t.id, esc(keyStamp(t)), "key-round"))
+        "</div>" +
+        (s.needsOwner ? "<b>Verifica il titolare</b>" : "") +
+        esc(s.description) +
+        (related.length || s.legacyRefs?.length || s.legacyRing
+            ? "<details><summary>Provenienza e riferimenti</summary>" +
+                related
+                    .map((t) => kb("view/" + t.id, esc(keyStamp(t)), "link"))
                     .join("") +
-                "</section>"
-            : "") +
-        (s.legacyRefs?.length
-            ? "<details><summary>Riferimenti precedenti</summary>" +
-                esc(s.legacyRefs.map((r) => r.title).join(" · ")) +
+                esc(s.legacyRefs?.map((r) => r.title).join(" · ")) +
+                (s.legacyRing
+                    ? ob("doc/s:" + s.legacyRing, "file-text", "Modulo precedente", "plain")
+                    : "") +
                 "</details>"
             : "") +
-        lotLinked("s:" + s.id) +
-        "<div class=officeBox><h3>Movimenti e provenienza</h3>" +
-        keyList()
-            .filter((t) => t.previous === s.id || t.id === s.previous)
-            .map((t) => kb("view/" + t.id, esc((t.id === s.previous ? "Origine" : t.relation) +
-            " · " +
-            keyStamp(t)), "link"))
-            .join("") +
-        [...s.events]
-            .reverse()
-            .map((e) => "<p><b>" +
-            esc(e.what) +
-            "</b> · " +
-            esc(e.note) +
-            "<br><small>" +
-            when(e.at) +
-            " · " +
-            esc(e.by) +
-            "</small></p>")
-            .join("") +
-        "</div></section>");
+        "</section>" +
+        (s.state === kOut
+            ? "<section class=kLoan><b>Consegnata a " +
+                esc(s.who) +
+                "</b> · " +
+                when(s.lentAt || s.events.at(-1).at) +
+                (s.due ? "<br>Promemoria · " + esc(kTime(s)) : "") +
+                "</section>"
+            : "") +
+        "<section><h3>Operazioni</h3><div class=kOps>" +
+        (old
+            ? s.state.startsWith("Smarri")
+                ? link("found", "Ritrovata", "undo-2")
+                : ""
+            : keyDo(s) +
+                (s.state === kHere
+                    ? link("edit", "Modifica", "pencil") +
+                        link("copy", "Duplica", "copy")
+                    : "") +
+                link("more", "Altre", "ellipsis")) +
+        link("keyloans", "Prestiti", "history") +
+        "</div></section>" +
+        lotLinked("s:" + s.id, true) +
+        "<section><div class=kTop><h3>Ultimi movimenti</h3>" +
+        link("timeline", "Storico completo", "arrow-right") +
+        "</div>" +
+        recent +
+        "</section><div class=kPermanent>ID permanente · " +
+        esc(s.id) +
+        "</div></div>");
 }
 function keyMore(s) {
     const cmd = (op, label, ic) => kb(op + "/" + s.id, label, ic);
@@ -11500,35 +11690,55 @@ async function serviceAction(command) {
             input("why", "Nota facoltativa") +
             "</section>", "service", label, "do/" + id + "/" + op);
     }
+    if (op === "timeline" || op === "keyloans") {
+        editor.close();
+        kReset();
+        kFocus = id;
+        kTimeline = op === "timeline";
+        kLoans = !kTimeline;
+        keySort = kLoans ? 3 : 0;
+        keyDir = -1;
+        return switchTab(7);
+    }
+    if (op === "page") {
+        kPage = +id;
+        keyDraw();
+        el("kBody").scrollIntoView({ block: "start" });
+        return;
+    }
     if ([
+        "active",
+        "ledger",
+        "past",
+        "reset",
         "single",
         "board",
         "table",
-        "sort",
         "filter",
-        "past",
-        "active",
-        "ledger",
-        "reset",
+        "sort",
     ].includes(op)) {
-        if (["table", "board", "single"].includes(op)) {
+        kPage = 0;
+        if (["active", "ledger", "past", "reset"].includes(op)) {
+            const ledger = op === "ledger" || (op === "reset" && kLoans);
+            kReset();
+            kLoans = ledger;
+            keyPast = op === "past";
+            if (ledger) {
+                keySort = 3;
+                keyDir = -1;
+            }
+        }
+        if (["single", "board", "table"].includes(op)) {
             keyTable = op === "table";
             kGrouped = op === "board";
+        }
+        if (op === "filter") {
+            keyPast = id === "1";
+            kAll = id === "2";
         }
         if (op === "sort") {
             keyDir = keySort === +id ? -keyDir : 1;
             keySort = +id;
-        }
-        if (op === "filter")
-            keyFilter = ["", kHere, kOut][+id];
-        if (["active", "ledger", "past", "reset"].includes(op)) {
-            if (op !== "reset") {
-                kLoans = op === "ledger";
-                keyPast = op === "past";
-            }
-            keyTerm = keyFilter = keyZone = kLoanStatus = "";
-            keySort = kLoans ? 3 : keyPast ? 7 : 0;
-            keyDir = kLoans || keyPast ? -1 : 1;
         }
         return servicePage();
     }
@@ -11603,10 +11813,28 @@ async function serviceAction(command) {
         };
         if (s) {
             const old = kOwner(s, d);
+            const changes = [
+                ["Nome", s.name, name],
+                ["Titolare", old, origin],
+                ["Unità abitativa", kUnit(s, d), kUnit({ ...s, ...fields }, d)],
+                ["Ubicazione", s.location, fields.location],
+            ]
+                .filter(([_, a, b]) => a !== b)
+                .map(([label, a, b]) => label + " · " + (a || "—") + " → " + (b || "—"));
+            if (kOwnerRef !== (s.refs[0]?.ref || "") && old === origin)
+                changes.push("Cambio del riferimento al titolare");
+            if (!changes.length)
+                return keyView(x);
+            if (!confirm("Conferma modifica · " +
+                s.title +
+                "\n\n" +
+                changes.join("\n") +
+                "\n\nSalvare le modifiche?"))
+                return;
             Object.assign(s, fields);
-            return finish(s, "Scheda aggiornata", old + " → " + origin);
+            return finish(s, "Scheda aggiornata", changes.join(" · "));
         }
-        keyPast = kLoans = false;
+        kReset();
         keyTerm = keyFilter = keyZone = "";
         return finish(keyCreate(d, fields), "Presa in custodia", origin);
     }
@@ -11618,7 +11846,7 @@ async function serviceAction(command) {
         s.state = kHere;
         s.oldScope = undefined;
         s.who = s.loan = s.lentAt = s.due = s.shift = "";
-        keyPast = kLoans = false;
+        kReset();
         keyTerm = keyFilter = "";
         return finish(s, "Ritrovata", before + " → " + s.title);
     }
@@ -11683,6 +11911,16 @@ async function serviceAction(command) {
         const dup = arg === "copy", count = dup ? Number(val("copies")) : 1;
         if (!Number.isInteger(count) || count < 1 || count > 100)
             throw Error("Indica da 1 a 100 copie per operazione.");
+        if (dup &&
+            !confirm("Conferma duplicazione · " +
+                s.title +
+                "\nStai per registrare " +
+                count +
+                (count === 1 ? " copia aggiuntiva" : " copie aggiuntive") +
+                " della chiave " +
+                s.name +
+                ". Confermi?"))
+            return;
         const copies = [];
         for (let i = 0; i < count; i++) {
             const { origin, h, unit, location, description, category, subjectType, refs, } = s;
@@ -13849,7 +14087,7 @@ function rightsText(s) {
 }
 function docPanel(x) {
     const f = lot(data).documents?.[x.ref] || { files: [] };
-    info(x.title, "<section class=officeBox><b>" +
+    info(x.ref.startsWith("s:") ? "Modulo di custodia · " + x.title : "Delega · " + x.title, "<section class=officeBox><b>" +
         esc(x.owner) +
         "</b> · " +
         esc(x.state) +
