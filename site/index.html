@@ -2988,6 +2988,25 @@ body main .kRecord.plain{min-height:112px}
 .kOne .kFoot{justify-content:flex-end}
 .kOne>button{padding:4px;text-align:left}
 @media(max-width:560px){#kStats button{flex-wrap:wrap;justify-content:center;grid-column:auto}#kStats b{margin:auto}}
+.kNav,.kTools,.kHeadline,.kHeadline>.line{gap:6px;margin:9px 0}
+#kBody .kHeadline button,.kNav button,.kTools button{font-size:13px;padding:8px 11px}
+#kBody .kHeadline small{margin-left:auto}
+#kBody .kSigned{background:#dff5ee;color:#066654}
+#kBody .compactKeys{grid-template-columns:repeat(auto-fill,minmax(min(100%,365px),1fr));gap:10px}
+.compactKeys article header{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--bg);overflow-wrap:anywhere}
+.compactKeys article header small{margin-left:auto;white-space:nowrap}
+body main .compactKeys header svg.keyArt{width:28px;height:31px}
+body main .compactKeys header svg.ring{width:36px;height:40px}
+.compactKeys .kOne{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px;padding:7px 10px}
+.compactKeys .kOne .line{margin:0;font-size:12px}
+.compactKeys .kOne .kFoot{grid-column:2;grid-row:1/3;display:grid;gap:3px}
+.compactKeys .kFoot button{padding:5px 8px;min-height:28px}
+.compactKeys .kOne .kMini{display:flex;align-items:center;text-align:left;gap:8px;justify-content:flex-start;min-width:0;white-space:normal;font-size:14px}
+.kMini b{display:flex;align-items:center;gap:4px;color:var(--teal);white-space:nowrap}
+.kMini b svg{width:15px}
+#kUnits{display:flex;gap:5px;flex-wrap:wrap;max-height:135px;overflow:auto}
+.kSheet :is(#kUnits,#kMatch):empty{display:none}
+@media(max-width:600px){.kNav,.kTools>.line{display:flex;flex-wrap:wrap}.kNav button,.kTools button,#kBody .kHeadline button{font-size:12px;padding:7px 6px}.kNav button svg{display:none}#kBody .kHeadline>.line{margin:0;flex-wrap:wrap}.kTools>label{flex:1 1 100%!important}}
 </style>
 <style>
 #demoBar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#e2f5ef;color:#07584e;padding:5px 12px;font:600 13px system-ui;border-radius:10px;margin-bottom:8px}
@@ -3278,9 +3297,9 @@ function argoFixture() {
 }
 
 async function initializePreview() {
-  document.getElementById("mode").textContent = "Prova · 0.18.0";
+  document.getElementById("mode").textContent = "Prova · 0.19.0";
   document.getElementById("note").textContent =
-    "Archivio locale · 0.18.0. Le copie locali si perdono se cancelli i dati del browser.";
+    "Archivio locale · 0.19.0. Le copie locali si perdono se cancelli i dati del browser.";
 
   const uid = newId;
   const db = await new Promise((ok, fail) => {
@@ -4086,7 +4105,7 @@ async function action(a, id) {
         }
     }
     if (a === "about")
-        return info("ARGO · Contatti e sostegno", '<p>ARGO 0.18.0 · Il nome ricorda Argo Panopte, il custode dai cento occhi.</p><p><b>Claudio Passari</b> · Passari Lab</p>' +
+        return info("ARGO · Contatti e sostegno", '<p>ARGO 0.19.0 · Il nome ricorda Argo Panopte, il custode dai cento occhi.</p><p><b>Claudio Passari</b> · Passari Lab</p>' +
             '<p>Per domande o suggerimenti, scrivimi a <a href="mailto:passari.lab@gmail.com">passari.lab@gmail.com</a>.</p>' +
             "<p>Puoi contattarmi anche se desideri sostenere il mio lavoro con un contributo volontario. Mi aiuterai a migliorare il programma e a sviluppare altri software.</p>" +
             "<p>Non posso garantire una risposta o assistenza. Il contributo non dà diritto a servizi o vantaggi.</p>");
@@ -10592,7 +10611,8 @@ async function fromCard(command) {
 }
 const kHere = "In custodia", kOut = "In prestito", kLost = "Da ritrovare", kFinal = [
     "Restituita",
-    "Dismessa",
+    "Sostituita",
+    "Archiviata",
     "Distrutta",
     "Smarrita definitivamente",
     "Smarrita",
@@ -10608,6 +10628,8 @@ const keyRoot = (s, d = data) => s.parent ? keyGet(s.parent, d) : s;
 const keyBlocked = (s, d = data) => s.ring && s.state === kHere && keyParts(s, d).some((t) => t.state !== kHere);
 const keyState = (s, d = data) => keyBlocked(s, d) ? "Mazzo incompleto" : s.state;
 const keyLog = (s, what, note = "") => s.events.push({
+    code: s.title,
+    keyName: s.name,
     what,
     note,
     at: new Date().toISOString(),
@@ -10620,6 +10642,11 @@ function kGroup(s) {
 function kOwner(s, d = data) {
     if (svcClosed(s))
         return s.origin;
+    if (s.refs[0]?.ref.startsWith("a:")) {
+        const p = d.people.find((p) => "a:" + p.id === s.refs[0].ref);
+        if (p)
+            return full(p);
+    }
     const g = d.groups.find((g) => g.id === s.h);
     if (g)
         return gname(g, d);
@@ -10688,6 +10715,8 @@ function migrateKeys(d) {
     }
     d.services = d.services.filter((s) => s.kind === "Chiavi");
     for (const s of d.services) {
+        if (s.state === "Dismessa")
+            s.state = s.next ? "Sostituita" : "Archiviata";
         if (s.ring) {
             if (!svcClosed(s)) {
                 s.oldScope = [s.origin, ...keyParts(s, d).map((t) => keyStamp(t))].join(" | ");
@@ -10705,7 +10734,7 @@ function migrateKeys(d) {
             s.state = "Smarrita";
             s.oldScope = s.origin + " · " + keyStamp(s);
         }
-        if (svcClosed(s) || s.subjectType)
+        if (svcClosed(s) || s.subjectType !== undefined)
             continue;
         s.legacyRefs = copy(s.refs);
         const units = s.refs.filter((r) => r.ref.startsWith("u:"));
@@ -10751,9 +10780,9 @@ function validateServices(d) {
         if (codes.has(norm(s.title)))
             throw Error("Usa un codice distinto per ogni chiave.");
         codes.add(norm(s.title));
-        if (!s.needsOwner &&
-            (s.refs.length !== 1 || !/^(g:|t:|common$)/.test(s.refs[0].ref)))
-            throw Error("Indica un solo titolare.");
+        if (s.refs.length > 1 ||
+            s.refs.some((r) => !/^(g:|a:|t:|common$)/.test(r.ref)))
+            throw Error("Scegli un solo titolare.");
         if (s.state === kOut && !s.who)
             throw Error("Manca il ritirante.");
         if (s.h && d.groups.find((g) => g.id === s.h)?.closed)
@@ -10866,7 +10895,7 @@ function keyDoc(s) {
         ? file.scope === keyScope(s, data)
             ? "Scansione"
             : "Verifica modulo"
-        : "Custodia", "plain");
+        : "Custodia", file && file.scope === keyScope(s, data) ? "sub kSigned" : "plain");
 }
 function keyArt(ring) {
     return ('<svg class="keyArt ' +
@@ -10890,7 +10919,7 @@ function keyArt(ring) {
             .join("") +
         "</svg>");
 }
-let keyFilter = "", keyTerm = "", keyZone = "", keyTable = false, keySort = 0, keyDir = 1, keyPast = false;
+let keyFilter = "", keyTerm = "", keyZone = "", keyTable = true, keySort = 0, keyDir = 1, keyPast = false;
 const keyStamp = (s) => s.title + " · " + s.name;
 function keyDo(s) {
     if (svcClosed(s))
@@ -10916,152 +10945,279 @@ function familyServices(g) {
             .join("") +
         "</section>");
 }
+let kLoans = false, kGrouped = true, kLoanStatus = "";
 function servicePage() {
     document.querySelector("h1").textContent = "Chiavi";
+    const mode = (op, name, ic, active) => kb(op, name, ic, active ? "" : "sub");
     el("desk").innerHTML =
         '<div class="line keyActions">' +
             kb("inventory", "Inventario", "clipboard-check") +
             kb("new", "Nuova chiave", "plus", "") +
-            '</div><div class=kStats id=kStats></div><div class="line kTools">' +
-            input("keyFind", "Cerca codice, titolare, chiave, ubicazione o ritirante", keyTerm, "search") +
-            "<div class=line>" +
-            kb("board", "Bacheca", "layout-grid", keyTable ? "sub" : "") +
-            kb("table", "Tabella", "table-2", keyTable ? "" : "sub") +
-            kb("past", keyPast ? "Attive" : "Storico", "history") +
-            "</div></div><div id=kBody></div>";
+            '</div><div class="line kNav">' +
+            mode("active", "Attive", "key-round", !keyPast && !kLoans) +
+            mode("past", "Archivio chiavi", "archive", keyPast) +
+            mode("ledger", "Registro prestiti", "history", kLoans) +
+            '</div><div class="line kTools">' +
+            input("keyFind", kLoans
+                ? "Cerca chiave, nominativo, operatore o data"
+                : "Cerca codice, titolare, chiave o ubicazione", keyTerm, "search") +
+            (kLoans
+                ? select("status", "Prestiti", choices(["Tutti", "Aperti", "Conclusi", "Smarrita"]), kLoanStatus)
+                : keyPast
+                    ? select("status", "Esito", choices([
+                        "Tutti",
+                        "Restituita",
+                        "Sostituita",
+                        "Distrutta",
+                        "Smarrita",
+                        "Archiviata",
+                    ]), keyFilter)
+                    : "<div class=line>" +
+                        mode("table", "Tabella", "table-2", keyTable) +
+                        mode("single", "Singole", "layout-grid", !keyTable && !kGrouped) +
+                        mode("board", "Portachiavi", "layers", !keyTable && kGrouped) +
+                        "</div>") +
+            "</div><div id=kBody></div>";
     field("f-keyFind").oninput = () => {
         keyTerm = val("keyFind");
         keyDraw();
     };
+    if (kLoans || keyPast)
+        field("f-status").onchange = () => {
+            const v = val("status");
+            if (kLoans)
+                kLoanStatus = v;
+            else
+                keyFilter = v === "Tutti" ? "" : v;
+            keyDraw();
+        };
     keyDraw();
+    if (!keyList().length && data.groups.some(g=>!g.closed&&addresses(g.id,data).length)){
+      const sample=document.createElement('button');
+      sample.textContent='Aggiungi chiavi di prova';
+      sample.onclick=async()=>{if(busy||keyList().length)return;const d=copy(data);keyExamples(d);await commit(d,'Chiavi di prova aggiunte')};
+      el('kBody').before(sample)
+    }
+}
+function keyLoans() {
+    const rows = [];
+    for (const s of keyList().filter((t) => !t.ring)) {
+        let pending;
+        function add(back) {
+            const lost = back?.what.startsWith("Smarr") ||
+                (!back && s.state.startsWith("Smarri"));
+            const status = lost
+                ? "Smarrita"
+                : back
+                    ? "Conclusi"
+                    : s.state === kOut
+                        ? "Aperti"
+                        : "Storico";
+            const start = pending?.at || s.lentAt || "", end = back?.at || "";
+            const values = [
+                pending?.code || s.title,
+                pending?.keyName || s.name,
+                pending?.holder || pending?.note || s.who || "—",
+                start ? when(start) : "—",
+                pending?.by || "—",
+                lost ? "—" : back?.holder || back?.note || "—",
+                end ? when(end) : "—",
+                back?.by || "—",
+                status === "Conclusi"
+                    ? "Concluso"
+                    : status === "Aperti"
+                        ? "Aperto"
+                        : status,
+            ];
+            const sort = values.slice();
+            sort[3] = start;
+            sort[6] = end;
+            rows.push({ s, values, sort, status });
+            pending = undefined;
+        }
+        for (const e of s.events) {
+            if (/^Prestito( |$)/.test(e.what))
+                pending = e;
+            else if (/^Rientro( |$)/.test(e.what) ||
+                (pending && e.what.startsWith("Smarr")))
+                add(e);
+        }
+        if (pending || s.state === kOut)
+            add();
+    }
+    return rows;
 }
 function keyDraw() {
     const all = keyList().filter((s) => !s.ring && svcClosed(s) === keyPast);
-    el("kStats").innerHTML = keyPast
-        ? "<h3>Storico chiavi</h3>"
-        : ["Tutte", kHere, kOut]
-            .map((t, i) => kb("filter/" + i, t + " <b>" + all.filter((s) => !i || s.state === t).length + "</b>", ["key-round", "circle-check", "clock"][i], keyFilter === (i ? t : "") ? "" : "sub"))
-            .join("");
-    const vals = (s) => [
-        s.title,
-        s.name,
-        kOwner(s),
-        kUnit(s),
-        s.location,
-        s.state,
-        s.who || "",
-        s.due ? when(s.due) : "",
-    ];
-    const list = all.filter((s) => (!keyFilter || s.state === keyFilter) &&
-        norm([...vals(s), s.id, s.description, s.subjectType].join(" ")).includes(norm(keyTerm)));
+    const q = norm(keyTerm);
+    const fits = (s, values) => !q ||
+        norm([
+            s.id,
+            kOwner(s),
+            ...values,
+            s.description,
+            s.subjectType,
+            s.location,
+        ].join(" ")).includes(q);
+    let rows = kLoans
+        ? keyLoans().filter((r) => (!kLoanStatus ||
+            kLoanStatus === "Tutti" ||
+            r.status === kLoanStatus) &&
+            fits(r.s, r.values))
+        : all
+            .map((s) => {
+            const start = s.events[0].at, end = s.events.at(-1).at;
+            const values = [
+                s.title,
+                kOwner(s),
+                s.name,
+                kUnit(s),
+                s.location,
+                s.state,
+                ...(keyPast
+                    ? [when(start), when(end), s.events.at(-1).by]
+                    : [s.who || "", s.due ? when(s.due) : ""]),
+            ];
+            const sort = values.slice();
+            if (keyPast) {
+                sort[6] = start;
+                sort[7] = end;
+            }
+            else
+                sort[7] = s.due;
+            return { s, values, sort, status: s.state };
+        })
+            .filter((r) => (!keyFilter || r.status === keyFilter) && fits(r.s, r.values));
+    const labels = kLoans
+        ? [
+            "Codice",
+            "Chiave",
+            "Consegnata a",
+            "Prestito",
+            "Operatore uscita",
+            "Restituita da",
+            "Rientro / esito",
+            "Operatore rientro",
+            "Stato",
+        ]
+        : [
+            "Codice",
+            "Titolare",
+            "Chiave",
+            "Unità",
+            "Ubicazione",
+            "Stato",
+            ...(keyPast
+                ? ["Creazione", "Archiviazione", "Operatore"]
+                : ["Ritirante", "Avviso"]),
+        ];
     const more = (s) => kb("more/" + s.id, "Altro", "ellipsis", "plain");
-    const open = (s) => kb("view/" + s.id, esc(keyStamp(s)), "key-round", "plain");
+    const action = (s) => keyPast
+        ? s.state.startsWith("Smarri")
+            ? kb("found/" + s.id, "Ritrovata", "undo-2")
+            : keyDo(s)
+        : keyDo(s) + more(s);
+    const head = '<div class="line kHeadline"><div class=line>' +
+        (!kLoans && !keyPast
+            ? ["Tutte", kHere, kOut]
+                .map((t, j) => kb("filter/" + j, t + " · " + all.filter((s) => !j || s.state === t).length, ["key-round", "circle-check", "clock"][j], keyFilter === (j ? t : "") ? "" : "sub"))
+                .join("")
+            : "") +
+        "</div><small>" +
+        rows.length +
+        " " +
+        (kLoans ? "prestiti" : "chiavi") +
+        "</small>" +
+        kb("reset", "Azzera filtri", "rotate-ccw", "plain") +
+        "</div>";
     let body = "";
-    if (keyTable) {
+    if (kLoans || keyTable || keyPast) {
+        rows.sort((a, b) => keyDir *
+            (a.sort[keySort] || "").localeCompare(b.sort[keySort] || "", "it", {
+                numeric: true,
+            }));
         body =
             "<div class=officeScroll><table><thead><tr>" +
-                [
-                    "Codice",
-                    "Chiave",
-                    "Titolare",
-                    "Unità",
-                    "Ubicazione",
-                    "Stato",
-                    "Ritirante",
-                    "Avviso",
-                ]
-                    .map((t, j) => "<th>" +
-                    kb("sort/" + j, t, keySort === j
+                labels
+                    .map((t, i) => "<th>" +
+                    kb("sort/" + i, t, keySort === i
                         ? keyDir > 0
                             ? "arrow-up"
                             : "arrow-down"
                         : "arrow-up-down", "plain") +
                     "</th>")
                     .join("") +
-                "<th>Modulo</th><th>Azioni</th></tr></thead><tbody>" +
-                list
-                    .sort((a, b) => keyDir *
-                    (keySort === 7
-                        ? a.due.localeCompare(b.due)
-                        : vals(a)[keySort].localeCompare(vals(b)[keySort], "it", {
-                            numeric: true,
-                        })))
-                    .map((s) => '<tr data-kk="' +
+                (kLoans ? "<th>Azioni</th>" : "<th>Modulo</th><th>Azioni</th>") +
+                "</tr></thead><tbody>" +
+                rows
+                    .map(({ s, values, status }) => '<tr data-kk="' +
                     s.id +
                     '">' +
-                    vals(s)
-                        .map((v, j) => "<td>" +
-                        (j === 0
-                            ? kb("view/" + s.id, esc(v), "key-round")
-                            : j === 5
+                    values
+                        .map((v, i) => "<td>" +
+                        (i === 0
+                            ? kb("view/" + s.id, esc(v), "key-round", "plain")
+                            : !kLoans && i === 5
                                 ? keyMark(s)
                                 : esc(v)) +
                         "</td>")
                         .join("") +
-                    "<td>" +
-                    keyDoc(s) +
-                    "</td><td>" +
-                    keyDo(s) +
-                    (keyPast ? "" : more(s)) +
-                    "</td></tr>")
+                    (kLoans
+                        ? "<td>" +
+                            (status === "Aperti"
+                                ? keyDo(s)
+                                : kb("view/" + s.id, "Scheda", "history", "plain")) +
+                            "</td>"
+                        : "<td>" + keyDoc(s) + "</td><td>" + action(s) + "</td>") +
+                    "</tr>")
                     .join("") +
                 "</tbody></table></div>";
     }
     else {
         const groups = new Map();
-        for (const s of list) {
-            const k = keyPast ? s.id : kGroup(s);
+        for (const { s } of rows) {
+            const k = kGrouped ? kGroup(s) : s.id;
             groups.set(k, [...(groups.get(k) || []), s]);
         }
         body =
-            "<div class=kGrid>" +
+            '<div class="kGrid compactKeys">' +
                 Array.from(groups.values())
-                    .map((rows) => {
-                    const s = rows[0], n = kPeers(s).length;
-                    return ('<article><button type=button class="kRecord plain" data-a=service data-id="view/' +
-                        s.id +
-                        '">' +
-                        keyArt(n > 1) +
-                        "<span><b>" +
-                        esc(s.subjectType || s.category) +
-                        " · " +
-                        (n > 1 ? "Mazzo di " + n : "Singola") +
-                        "</b><strong>" +
+                    .map((items) => {
+                    const s = items[0], ring = kGrouped && kPeers(s).length > 1;
+                    return ("<article><header>" +
+                        keyArt(ring) +
+                        "<strong>" +
                         esc(kOwner(s)) +
-                        "</strong></span>" +
-                        icon("chevron-right") +
-                        "</button>" +
-                        rows
+                        "</strong>" +
+                        (ring ? "<small>" + items.length + " chiavi</small>" : "") +
+                        "</header>" +
+                        items
                             .map((t) => '<section class=kOne data-kk="' +
                             t.id +
-                            '">' +
-                            open(t) +
-                            "<div class=line>" +
+                            '"><button class="plain kMini" data-a=service data-id="view/' +
+                            t.id +
+                            '"><b>' +
+                            icon("key-round") +
+                            esc(t.title) +
+                            "</b><span>" +
+                            esc(t.name) +
+                            "</span></button><div class=line>" +
                             keyMark(t) +
-                            esc([kUnit(t), t.location, t.who, kTime(t)]
-                                .filter(Boolean)
-                                .join(" · ")) +
+                            esc([t.location, t.who].filter(Boolean).join(" · ")) +
                             '</div><div class="line kFoot">' +
-                            (keyPast ? "" : more(t)) +
-                            keyDo(t) +
+                            action(t) +
                             "</div></section>")
                             .join("") +
-                        '<div class="line kFoot">' +
-                        keyDoc(s) +
-                        "</div></article>");
+                        "</article>");
                 })
                     .join("") +
                 "</div>";
     }
     el("kBody").innerHTML =
-        '<div class="line kHeadline"><b>' +
-            list.length +
-            " chiavi</b>" +
-            kb("reset", "Azzera filtri", "rotate-ccw", "plain") +
-            "</div>" +
-            (list.length
+        head +
+            (rows.length
                 ? body
-                : "<p class=officeBox>Nessuna chiave in questa vista.</p>");
+                : "<p class=officeBox>Nessun risultato in questa vista.</p>");
     el("kBody").oncontextmenu = (e) => {
         const target = e.target.closest("[data-kk]");
         if (!target)
@@ -11087,7 +11243,11 @@ function keyView(s) {
     info(keyStamp(s), "<section class=kSheet><div class=line>" +
         keyArt(false) +
         keyMark(s) +
-        (old ? "" : keyDo(s) + kb("more/" + s.id, "Altre azioni", "ellipsis")) +
+        (old
+            ? s.state.startsWith("Smarri")
+                ? kb("found/" + s.id, "Ritrovata", "undo-2")
+                : ""
+            : keyDo(s) + kb("more/" + s.id, "Altre azioni", "ellipsis")) +
         "</div><small>ID permanente · " +
         esc(s.id) +
         "</small><section class=officeBox><b>" +
@@ -11161,7 +11321,6 @@ function keyMore(s) {
                 cmd("copy", "Duplica", "copy") +
                 cmd("replace", "Sostituisci", "refresh-cw") +
                 cmd("release", "Restituisci definitivamente", "undo-2") +
-                cmd("retire", "Dismetti", "archive") +
                 cmd("destroy", "Registra distruzione", "trash-2")
             : "") +
         (!svcClosed(s) ? cmd("lost", "Registra smarrimento", "search-x") : "") +
@@ -11169,88 +11328,73 @@ function keyMore(s) {
 }
 let kOwnerRef = "", kApartment = "";
 function keyForm(s, h = "") {
-    const shops = lot(data).shops || [], shop = shops.find((t) => t.h === h);
     const cat = lotCatalog();
-    kOwnerRef = s?.refs[0]?.ref || (shop ? "t:" + shop.id : h ? "g:" + h : "");
+    const options = [
+        {
+            ref: "common",
+            title: "Area comune",
+            detail: "Portineria",
+            q: "areacomuneportineria",
+        },
+        ...cat.filter((x) => /^(g:|a:|t:)/.test(x.ref)),
+    ];
+    kOwnerRef = s?.refs[0]?.ref || (h ? "g:" + h : "");
     kApartment = s?.unit || "";
-    const initial = s?.subjectType || (shop ? "Negozio" : "Nucleo");
     modal(s ? "Modifica · " + s.title : "Nuova chiave", "<section class=kSheet>" +
-        input("svcTitle", "Nome della chiave · es. Porta blindata", s?.name) +
-        select("category", "Titolare", choices(["Nucleo", "Negozio", "Ufficio", "Area comune"]), initial) +
-        "<div id=kSubject>" +
-        input("assoc", "Cerca il titolare") +
-        "<div id=kMatch></div></div><div id=kSelected></div>" +
-        input("keyLoc", "Ubicazione facoltativa · es. Gancio 15", s?.location) +
-        "<details id=kExtra " +
-        (s?.unit || s?.description ? "open" : "") +
-        "><summary>Unità abitativa e descrizione facoltative</summary>" +
-        input("unitQuery", "Cerca interno o edificio") +
-        "<div class=line id=kUnits></div>" +
-        input("keyDesc", "Descrizione", s?.description) +
-        "</details></section>", "service", "Salva", "save/" + (s?.id || ""));
-    function draw() {
-        const type = val("category"), common = type === "Area comune";
-        if (common)
-            kOwnerRef = "common";
-        el("kSubject").hidden = common || !!kOwnerRef;
-        const matches = cat.filter((x) => type === "Nucleo"
-            ? x.ref.startsWith("g:") &&
-                data.groups.some((g) => "g:" + g.id === x.ref &&
-                    !g.closed &&
-                    !g.business)
-            : x.ref.startsWith("t:"));
-        function bind(id, items, choose) {
-            const box = el(id);
-            box.innerHTML =
-                items
-                    .map((x) => "<button type=button class=sub>" +
-                    esc(x.title + " " + x.detail) +
-                    "</button>")
-                    .join("") || "<small>Nessun risultato</small>";
-            box.querySelectorAll("button").forEach((b, i) => (b.onclick = () => {
-                choose(items[i].ref);
-                draw();
-            }));
+        input("assoc", "Titolare · facoltativo", "", "search") +
+        "<div id=kMatch></div>" +
+        input("svcTitle", "Nome chiave * · cosa apre", s?.name) +
+        input("unitQuery", "Unità abitativa · facoltativa", "", "search") +
+        "<div id=kUnits></div>" +
+        input("keyLoc", "Ubicazione · facoltativa", s?.location) +
+        "</section>", "service", "Salva", "save/" + (s?.id || ""));
+    function picker(id, box, list, initial, change) {
+        const f = field("f-" + id), node = el(box);
+        f.placeholder =
+            id === "assoc"
+                ? "Persona, nucleo, attività o area comune"
+                : "Edificio o interno";
+        let selected = initial;
+        function draw() {
+            const chosen = list.find((x) => x.ref === selected);
+            f.readOnly = !!chosen;
+            if (chosen) {
+                f.value = chosen.title;
+                node.innerHTML =
+                    "<button type=button class=plain>" + icon("x") + " Rimuovi</button>";
+                node.querySelector("button").onclick = () => {
+                    selected = "";
+                    change("");
+                    f.value = "";
+                    draw();
+                    f.focus();
+                };
+            }
+            else {
+                const q = norm(f.value);
+                const hits = q ? list.filter((x) => x.q.includes(q)).slice(0, 10) : [];
+                node.innerHTML =
+                    hits
+                        .map((x) => "<button type=button class=sub>" +
+                        esc(x.title + " " + x.detail) +
+                        "</button>")
+                        .join("") ||
+                        (q
+                            ? "<small>Nessuna corrispondenza. Puoi lasciare il campo vuoto.</small>"
+                            : "");
+                node.querySelectorAll("button").forEach((b, j) => (b.onclick = () => {
+                    selected = hits[j].ref;
+                    change(selected);
+                    draw();
+                }));
+            }
+            lucide.createIcons();
         }
-        if (!el("kSubject").hidden)
-            bind("kMatch", matches.filter((x) => x.q.includes(norm(val("assoc")))).slice(0, 8), (r) => (kOwnerRef = r));
-        const selected = cat.find((x) => x.ref === kOwnerRef);
-        el("kSelected").innerHTML = selected
-            ? "<button type=button class=sub>" + esc(selected.title) + " ×</button>"
-            : "";
-        const clear = el("kSelected").querySelector("button");
-        if (clear)
-            clear.onclick = () => {
-                kOwnerRef = "";
-                draw();
-            };
-        const q = norm(val("unitQuery"));
-        field("f-unitQuery").disabled = !!kApartment;
-        if (kApartment) {
-            el("kUnits").innerHTML =
-                "<button type=button class=sub>" +
-                    esc(cat.find((x) => x.ref === "u:" + kApartment)?.title ||
-                        "Interno precedente") +
-                    " ×</button>";
-            el("kUnits").querySelector("button").onclick = () => {
-                kApartment = "";
-                draw();
-            };
-        }
-        else if (q)
-            bind("kUnits", cat
-                .filter((x) => x.ref.startsWith("u:") && x.q.includes(q))
-                .slice(0, 8), (r) => (kApartment = r.slice(2)));
-        else
-            el("kUnits").innerHTML = "";
-    }
-    field("f-category").onchange = () => {
-        kOwnerRef = "";
-        field("f-assoc").value = "";
+        f.oninput = draw;
         draw();
-    };
-    field("f-assoc").oninput = field("f-unitQuery").oninput = draw;
-    draw();
+    }
+    picker("assoc", "kMatch", options, kOwnerRef, (v) => (kOwnerRef = v));
+    picker("unitQuery", "kUnits", cat.filter((x) => x.ref.startsWith("u:")), kApartment ? "u:" + kApartment : "", (v) => (kApartment = v.slice(2)));
 }
 function keyMovement(s, out) {
     const now = new Date();
@@ -11261,7 +11405,7 @@ function keyMovement(s, out) {
         esc(s.name + " · " + kOwner(s)) +
         "</b>" +
         input("recipient", out ? "Consegnata a" : "Restituita da", out ? "" : s.who).replace("<input", "<input list=kPeople") +
-        "<datalist id=kPeople></datalist><small>Cerca in anagrafica oppure scrivi un nome libero.</small>" +
+        "<datalist id=kPeople></datalist><small>Cerca persone o nuclei oppure scrivi un nome libero.</small>" +
         input("movement", "Data e ora", stamp, "datetime-local") +
         (out
             ? select("delay", "Promemoria di restituzione", [
@@ -11278,10 +11422,13 @@ function keyMovement(s, out) {
         "</small></section>", "service", out ? "Conferma prestito" : "Conferma rientro", (out ? "checkout/" : "checkin/") + s.id);
     field("f-recipient").oninput = () => {
         const q = norm(val("recipient"));
-        el("kPeople").innerHTML = data.people
-            .filter((p) => norm(full(p)).includes(q))
-            .slice(0, 12)
-            .map((p) => '<option value="' + esc(full(p)) + '"></option>')
+        const names = [
+            ...data.people.map(full),
+            ...data.groups.map((g) => gname(g)),
+        ];
+        el("kPeople").innerHTML = Array.from(new Set(names.filter((n) => norm(n).includes(q))))
+            .slice(0, 20)
+            .map((n) => '<option value="' + esc(n) + '"></option>')
             .join("");
     };
     if (out)
@@ -11317,7 +11464,6 @@ function keyInventory() {
 }
 const keyEnds = {
     release: "Restituita",
-    retire: "Dismessa",
     destroy: "Distrutta",
     lost: "Smarrita",
 };
@@ -11349,25 +11495,40 @@ async function serviceAction(command) {
                     "<small>Ogni copia fisica avrà due codici propri e gli stessi riferimenti.</small>"
                 : op === "replace"
                     ? input("newName", "Nome nuova chiave", x.name) +
-                        select("endType", "Chiave precedente", choices(["Dismessa", "Distrutta"]))
+                        "<p>La vecchia chiave passerà nello storico come sostituita.</p>"
                     : "<p>La chiave passerà nello storico. Il codice operativo tornerà disponibile.</p>") +
             input("why", "Nota facoltativa") +
             "</section>", "service", label, "do/" + id + "/" + op);
     }
-    if (["board", "table", "sort", "filter", "past", "reset"].includes(op)) {
-        if (op === "board" || op === "table")
+    if ([
+        "single",
+        "board",
+        "table",
+        "sort",
+        "filter",
+        "past",
+        "active",
+        "ledger",
+        "reset",
+    ].includes(op)) {
+        if (["table", "board", "single"].includes(op)) {
             keyTable = op === "table";
+            kGrouped = op === "board";
+        }
         if (op === "sort") {
             keyDir = keySort === +id ? -keyDir : 1;
             keySort = +id;
         }
-        if (op === "filter") {
-            keyFilter = ["", kHere, kOut, kLost, "Mazzo incompleto"][+id];
-            keyPast = false;
-        }
-        if (op === "past" || op === "reset") {
-            keyPast = op === "past" ? !keyPast : false;
-            keyZone = keyTerm = keyFilter = "";
+        if (op === "filter")
+            keyFilter = ["", kHere, kOut][+id];
+        if (["active", "ledger", "past", "reset"].includes(op)) {
+            if (op !== "reset") {
+                kLoans = op === "ledger";
+                keyPast = op === "past";
+            }
+            keyTerm = keyFilter = keyZone = kLoanStatus = "";
+            keySort = kLoans ? 3 : keyPast ? 7 : 0;
+            keyDir = kLoans || keyPast ? -1 : 1;
         }
         return servicePage();
     }
@@ -11404,20 +11565,36 @@ async function serviceAction(command) {
     if (op === "save") {
         if (id && s?.state !== kHere)
             throw Error("Chiave non disponibile.");
-        const name = required("svcTitle", "il nome della chiave"), category = val("category");
+        const name = required("svcTitle", "il nome della chiave");
+        if ((!kOwnerRef && val("assoc")) || (!kApartment && val("unitQuery")))
+            throw Error("Seleziona un risultato o lascia vuoto il campo facoltativo.");
         const t = (a.shops || []).find((t) => "t:" + t.id === kOwnerRef);
+        const p = d.people.find((p) => "a:" + p.id === kOwnerRef);
         const h = t?.h || (kOwnerRef.startsWith("g:") ? kOwnerRef.slice(2) : "");
-        const g = d.groups.find((g) => g.id === h && !g.closed);
-        if (!g && kOwnerRef !== "common")
-            throw Error("Seleziona un titolare.");
-        const origin = g ? gname(g, d) : "Area comune";
+        const g = d.groups.find((g) => g.id === h);
+        const category = p
+            ? "Persona"
+            : t
+                ? "Attività"
+                : g
+                    ? "Nucleo"
+                    : kOwnerRef === "common"
+                        ? "Area comune"
+                        : "";
+        const origin = p
+            ? full(p)
+            : t
+                ? t.name
+                : g
+                    ? gname(g, d)
+                    : category || "Senza titolare";
         const fields = {
             name,
             origin,
             h,
-            refs: [{ ref: kOwnerRef, title: origin }],
+            refs: kOwnerRef ? [{ ref: kOwnerRef, title: origin }] : [],
             unit: kApartment,
-            description: val("keyDesc"),
+            description: s?.description || "",
             location: val("keyLoc"),
             doors: [],
             subjectType: category,
@@ -11425,15 +11602,25 @@ async function serviceAction(command) {
             needsOwner: false,
         };
         if (s) {
-            if (kGroup(s) !== kOwnerRef && a.documents?.["s:" + s.id]?.files?.length)
-                throw Error("Modulo firmato presente. Registra la restituzione definitiva e crea una nuova custodia.");
             const old = kOwner(s, d);
             Object.assign(s, fields);
             return finish(s, "Scheda aggiornata", old + " → " + origin);
         }
-        keyPast = false;
+        keyPast = kLoans = false;
         keyTerm = keyFilter = keyZone = "";
         return finish(keyCreate(d, fields), "Presa in custodia", origin);
+    }
+    if (op === "found" && s?.state.startsWith("Smarri")) {
+        if (!confirm("Riattivare " + s.name + " con lo stesso ID permanente?"))
+            return;
+        const before = s.title;
+        s.title = keyCode(d, false);
+        s.state = kHere;
+        s.oldScope = undefined;
+        s.who = s.loan = s.lentAt = s.due = s.shift = "";
+        keyPast = kLoans = false;
+        keyTerm = keyFilter = "";
+        return finish(s, "Ritrovata", before + " → " + s.title);
     }
     if (!s || svcClosed(s))
         throw Error("Chiave non disponibile.");
@@ -11474,6 +11661,7 @@ async function serviceAction(command) {
         });
         const label = out ? "Prestito" : "Rientro";
         keyLog(s, label, who);
+        s.events.at(-1).holder = who;
         s.events.at(-1).at = at.toISOString();
         await commit(d, label +
             " · " +
@@ -11516,7 +11704,8 @@ async function serviceAction(command) {
         }
         if (!dup) {
             s.oldScope = s.origin + " · " + keyStamp(s);
-            s.state = val("endType");
+            s.origin = kOwner(s, d);
+            s.state = "Sostituita";
             s.next = copies[0].id;
         }
         const text = copies.map((t) => t.title).join(", ");
@@ -11533,6 +11722,7 @@ async function serviceAction(command) {
     if (!keyEnds[arg])
         throw Error("Azione sconosciuta.");
     s.oldScope = s.origin + " · " + keyStamp(s);
+    s.origin = kOwner(s, d);
     s.state = keyEnds[arg];
     s.due = s.shift = "";
     return finish(s, s.state, note);
@@ -13987,6 +14177,11 @@ async function officeAction(id) {
         for (const t of a.shops || [])
             if (t.person === other)
                 t.person = key;
+        for (const s of d.services || [])
+            if (!svcClosed(s))
+                for (const r of s.refs)
+                    if (r.ref === "a:" + other)
+                        r.ref = "a:" + key;
         for (const n of a.notes)
             n.links = [
                 ...new Set(n.links.map((r) => (r === "a:" + other ? "a:" + key : r))),
