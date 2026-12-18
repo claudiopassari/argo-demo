@@ -2707,6 +2707,152 @@ button.svcRow{grid-template-columns:30px minmax(0,1fr);padding:9px;gap:6px}
 .svcSymbol{width:28px;height:28px}
 .svcState{grid-column:2;justify-self:start;text-align:left}
 }
+body.transiti[data-theme="1"]{--bg:#b6bfc7;--paper:#e2e7eb;--ink:#152736;--edge:#a5b1bb;--muted:#3e5164;--ice:#ccdbe8;--pale:#c7e4dc}
+body.transiti[data-theme="2"],body.transiti[data-theme="3"]{color-scheme:dark;--bg:#29303a;--paper:#37424e;--ink:#fff;--muted:#d1dce6;--edge:#596979;--teal:#87ebd4;--pale:#164e4a;--blue:#b2d6ff;--ice:#294966;--danger:#ffb7a9;--red:#622e2a}
+body.transiti[data-theme="3"]{--bg:#090e13;--paper:#111d27;--edge:#334657;--top:#0b141e;--muted:#a9bfce}
+body.transiti{--ink:#172e42;--paper:#fff;--bg:#edf2f5;--edge:#d6e0e6;--teal:#006960;--ice:#eaf2fe;--blue:#285a94;background:var(--bg);color:var(--ink);margin:0}
+.transiti main{max-width:2250px;margin:0 auto;padding:8px 2vw}
+.transiti main>h1{display:none}
+.transiti nav{margin:4px 0;gap:3px}
+.transiti nav button,.transiti .ops button{min-height:34px;padding:6px 9px;margin:1px;font-size:14px;cursor:pointer}
+.transiti #status{font-size:13px;margin:3px 0;padding:2px 6px}
+.transiti .ops section{padding:clamp(10px,1vw,22px);background:var(--paper);border-color:var(--edge);box-shadow:0 2px 6px #16304708}
+.transiti .ops h2,.transiti .ops h3,.transiti .ops label,.transiti .ops small,.transiti header,.transiti .ops p{color:var(--ink)}
+.transiti .ops h2{font-size:17px;margin:2px 0}
+.transiti .ops .sub,.transiti .ops .plain,.transiti nav .plain,.transiti .ops input,.transiti .ops select{color:var(--ink);background:var(--paper);border-color:var(--edge)}
+.transiti .ops .chosen,.transiti .ops .carrier.chosen{background:#006960;color:white}
+.transiti .ops button:hover,.transiti nav button:hover{outline:2px solid #16a394;outline-offset:-2px}
+.transiti .ops .carrier{min-height:36px;flex-direction:row;padding:4px;font-size:11px;overflow-wrap:anywhere}
+.transiti .ops .carrier img{width:44px;background:white;border-radius:4px;height:24px;padding:2px}
+.transiti .ops .carrierBar{margin:5px 0 10px}
+.transiti .flowGrid{gap:14px}
+.transiti .ops .kinds{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(3px,.5vw,10px)}
+.transiti .ops .kinds button{overflow-wrap:anywhere;gap:4px;position:relative;padding:14px 2px 8px;min-width:0;font-size:clamp(12px,1vw,18px);box-shadow:0 2px 5px #20354709}
+.transiti .kinds button .objectIcon{width:96%;height:clamp(54px,8.5vh,128px);margin:0}
+.transiti .kinds button[data-id^="receive/"]:after{position:absolute;right:5px;top:3px;background:var(--ice);color:var(--ink);font-size:11px;border-radius:5px;padding:0 4px}
+.transiti :is([data-id="receive/0"]):after{content:"S"}
+.transiti :is([data-id="receive/1"]):after{content:"M"}
+.transiti :is([data-id="receive/2"]):after{content:"L"}
+.transiti :is([data-id="receive/3"]):after{content:"XL"}
+.kindHead{border-top:1px solid var(--edge);margin:10px 0 6px;padding-top:8px}
+.markPanel{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;align-items:center;padding:clamp(12px,1.3vw,26px);background:#fff2bc;border:1px solid #ecb829;color:#362608;border-radius:14px;margin-top:12px}
+.markPanel>div:first-child b{font-size:12px;letter-spacing:1px}
+.markPanel strong{display:block;font-size:clamp(46px,6vw,108px);letter-spacing:-.05em;line-height:1.04;overflow-wrap:anywhere}
+.markData{border-left:1px solid #dfc877;padding-left:22px;overflow-wrap:anywhere}
+.markData div{margin:6px 0}
+.markDate{grid-column:1/-1;display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:clamp(17px,1.3vw,24px);font-weight:700;border-top:1px solid #e6cf7c;padding-top:6px}
+.markDate svg{width:20px;height:20px}
+.transiti .logBox h3{display:flex;gap:6px;align-items:center;background:var(--ice);color:var(--blue);padding:7px;margin:10px 0 0;border-radius:8px 8px 0 0}
+.transiti .logItem{border-bottom:1px solid var(--edge)}
+.transiti .logItem.fresh{border-left:4px solid #eba620}
+.transiti .logItem button{display:inline-flex;align-items:center;gap:4px}
+.transiti .logBox{max-height:calc(100dvh - 248px);min-height:200px}
+.sessionPeek{display:none}
+.grantBox{border-top:2px solid #128576;padding:9px 0;margin-top:10px}
+.grantBox label,.mailFields label{display:flex;flex-direction:column}
+.mailFields,.binChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin:8px 0}
+.mailContacts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.granted{color:#07574c;background:#d7f6ec}
+.soon{color:#633800;background:#ffedb3}
+.absent{color:#902718;background:#ffe5dd;padding:3px 5px;border-radius:5px}
+@media(prefers-reduced-motion:no-preference){
+ .newNumber{animation:mark 1.25s ease-out}
+ .newNumber strong{animation:grow 1s ease-in-out;transform-origin:left}
+ @keyframes mark{0%,62%{background:#ffad49}}
+ @keyframes grow{40%{transform:scale(1.055)}}
+}
+@media(max-width:1180px){
+ .transiti .ops .carrier{flex-direction:column;font-size:11px}
+ .transiti .ops .carrier img{height:18px}
+}
+@media(max-width:970px),(max-height:550px){
+ .transiti .flowGrid,.transiti .flowGrid.outbound{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+ .transiti .ops .flowGrid .logBox{display:none;order:-1}
+ .transiti .ops .flowGrid.expanded .logBox{display:block;max-height:48vh}
+ .sessionPeek{display:block}
+ .transiti .ops button,.transiti nav button{min-height:32px;font-size:12px;padding:4px 6px}
+ .transiti .ops .kinds button{padding:9px 1px 5px;font-size:11px}
+ .transiti .kinds button .objectIcon{height:48px}
+ .transiti .ops .line{gap:3px;flex-wrap:wrap}
+ .transiti .ops .carrierBar{gap:2px}
+ .transiti .ops .carrier{font-size:10px;padding:2px}
+ .transiti .ops .carrier img{max-width:94%}
+ .transiti .markPanel{gap:6px 10px;padding:10px}
+ .markData{padding-left:9px;font-size:13px}
+ .markDate{gap:4px;font-size:15px}
+ .markDate svg{width:16px}
+}
+@media(max-width:680px){
+ .transiti .ops .kinds{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .transiti nav{display:flex;flex-wrap:nowrap;overflow-x:auto}
+ .transiti nav button{flex:none}
+ .transiti .ops .carrierBar{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .markPanel strong{font-size:clamp(32px,10vw,50px)}
+ .markPanel>div:first-child b{font-size:9px;letter-spacing:0}
+ .transiti .markPanel .sub{padding:3px}
+}
+body.transiti main>header{padding:1px 0;gap:6px}
+body.transiti #demoBar{padding:0 6px;margin:0 0 3px;flex-wrap:nowrap;font-size:12px}
+body.transiti #demoBar #resetDemo{font-size:12px;padding:2px 6px;min-height:26px}
+body.transiti main>header b{font-size:17px}
+body.transiti main>header b svg{width:26px;height:26px;padding:4px}
+body.transiti #fullscreen{min-height:29px;padding:3px 6px}
+.transiti .ops .line{margin:3px 0 5px}
+.transiti .ops .workFlow .find{margin:0;padding:3px 8px;min-height:32px}
+.transiti .ops #flowSearch{padding:4px}
+.transiti .ops #findFlow:empty{margin:0}
+.transiti .ops .kindHead{padding-top:4px}
+.transiti .ops .markPanel{margin-top:7px;padding:10px 16px}
+.transiti .ops .markPanel strong{font-size:clamp(48px,8.8vh,116px)}
+.transiti .ops .markDate{padding-top:3px}
+.transiti .ops .line .sub{overflow-wrap:anywhere}
+.transiti .ops .logBox .plain{background:transparent}
+.transiti .ops .logBox .fresh{background:#ffefb0;color:#282010}
+.transiti .ops .logBox .fresh button{color:#282010}
+.transiti .ops .logItem button:has(.objectIcon){text-align:left}
+.transiti .ops .logItem button .objectIcon{width:38px;height:31px}
+.transiti .ops .carrierBar .chosen img{background:white}
+body[data-theme].transiti .ops .carrier:not(.chosen){background:white;color:#174057}
+body[data-theme].transiti :is(#status:not(.error),#site,.navActive){color:var(--ink)}
+body[data-theme].transiti .pack{background:var(--paper);color:var(--ink)}
+body[data-theme].transiti .pack:has(:checked){outline:2px solid #009c8c}
+@media(min-width:971px) and (max-height:800px){
+ .transiti .ops section{padding:9px 13px}
+ .transiti nav button,.transiti .ops .line button{padding:4px 8px;min-height:31px}
+ .transiti .ops .carrierBar{margin:2px 0 6px}
+ .transiti .ops .markPanel{gap:3px 20px}
+}
+@media(max-width:970px),(max-height:550px){
+ .transiti nav{display:flex;flex-wrap:nowrap;overflow-x:auto}
+ .transiti nav button{flex:none}
+ .transiti .ops .markPanel strong{font-size:clamp(32px,9vw,54px)}
+ .transiti .ops .markPanel{padding:8px}
+ .transiti .ops .markPanel .markData div{margin:2px 0}
+ .transiti .ops .carrierBar{margin-bottom:4px}
+ .transiti .ops .line button{font-size:12px}
+ .transiti .ops section{margin-bottom:3px;padding:8px}
+ .transiti main{padding-top:2px}
+ .transiti .ops .markPanel .markDate button svg{display:none}
+ .transiti .ops .markDate{font-size:15px}
+}
+@media(max-width:680px){
+ .transiti .ops .carrierBar .carrier:not(.chosen){display:none}
+ .transiti .ops .carrierBar:not(:has(.chosen)) .carrier,.transiti .ops .carrierBar.open .carrier{display:flex}
+ .transiti .ops .carrierBar:has(.chosen):not(.open){display:flex}
+ .transiti .ops .carrierBar:not(.open) .carrier.chosen{flex-direction:row;padding:3px 10px}
+ .transiti .ops .carrierBar:not(.open) .carrier.chosen:after{content:"Cambia corriere ▾";font-size:12px}
+ .transiti #demoBar span{font-size:10px}
+}
+
+.transiti[data-theme="2"] dialog,.transiti[data-theme="3"] dialog{color-scheme:light}
+.transiti .ops .carrierBar .carrier span{white-space:normal;line-height:1.15}
+.transiti .ops .logBox .logItem .plain:has(.objectIcon){white-space:normal;flex-wrap:wrap}
+.transiti .ops .line .sub{max-width:100%;white-space:normal}
+.transiti .ops .line .sub[data-id="ref"]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.transiti .ops label.verifyMail{flex-direction:row;align-items:center}
+.transiti .ops .mailFields input{width:100%}
+.transiti .ops .grantBox [hidden]{display:none}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 <style>
 #demoBar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#e2f5ef;color:#07584e;padding:5px 12px;font:600 13px system-ui;border-radius:10px;margin-bottom:8px}
@@ -2994,9 +3140,9 @@ function argoFixture() {
 }
 
 async function initializePreview() {
-  document.getElementById("mode").textContent = "Prova · 0.13.0";
+  document.getElementById("mode").textContent = "Prova · 0.14.0";
   document.getElementById("note").textContent =
-    "Archivio locale · 0.13.0. Le copie locali si perdono se cancelli i dati del browser.";
+    "Archivio locale · 0.14.0. Le copie locali si perdono se cancelli i dati del browser.";
 
   const uid = newId;
   const db = await new Promise((ok, fail) => {
@@ -3772,6 +3918,8 @@ const kinds = ["Residente", "Proprietario"];
 const options = (id) => select("u", "Interno", [["", "Scegli un interno"], ...liveUnits().map((u) => [u.id, loc(u)])], id);
 const makeRole = (p, u, kind = "Residente", from = today()) => ({ id: newId(), p, u, kind, from, to: "", rank: Date.now() });
 async function action(a, id) {
+    if (a === "transit")
+        return transitAction(id);
     if (a === "service")
         return serviceAction(id);
     if (a === "tab" && +id === 2) return;
@@ -4575,6 +4723,7 @@ function switchTab(i) {
     render();
 }
 function render() {
+    document.body.classList.toggle("transiti", tab === 5);
     nav.innerHTML = [
         "Elenco",
         "Vista edifici",
@@ -4598,7 +4747,8 @@ function render() {
         .join("");
     let links = [...nav.children];
     nav.replaceChildren(...[4, 0, 5, 6, 7, 2, 3].map((i) => links[i]));
-    nav.insertAdjacentHTML("beforeend", btn("logistics", "book-open", "Glossario", "help", "plain"));
+    nav.insertAdjacentHTML("beforeend", btn("logistics", "book-open", "Glossario", "help", "plain") +
+        alertsButton());
     lucide.createIcons();
     if (tab >= 2 || mapView) {
         nav.insertAdjacentHTML("beforeend", btn("nine", "search", "Cerca", "find", "plain"));
@@ -6732,6 +6882,7 @@ function parcelPanel(g) {
             p.no +
             "</b> " +
             esc(p.kind) +
+            stamp(p) +
             (p.addressee ? " · " + esc(p.addressee) : "") +
             "</label><span>" +
             icon("map-pin") +
@@ -6773,6 +6924,7 @@ function parcelPanel(g) {
             p.no +
             " · " +
             esc(p.kind) +
+            stamp(p) +
             "</b> · " +
             esc(p.result) +
             "<small>Ricevuto " +
@@ -7763,62 +7915,6 @@ function mandatePanel(pid) {
             .join("") +
         "</section>");
 }
-function postalDialog(g, k, codeValue) {
-    const kind = parcelTypes[+k], ms = householdMembers(g.id);
-    if (!ms.length)
-        throw Error("Completa prima l’anagrafica del nucleo.");
-    modal(kind + " · " + gname(g), select("addressee", "Intestatario sull’invio", [
-        ...(ms.length > 1 ? [["", "Seleziona il destinatario"]] : []),
-        ...ms.map((m) => [
-            m.id,
-            full(person(m.p)) +
-                (currentGrant(m.id, kind)
-                    ? " · Delega registrata"
-                    : " · Delega da verificare"),
-        ]),
-    ]) +
-        '<div id="grantStatus" class="deskNote"></div>' +
-        input("code", "Codice invio", codeValue ?? field("track").value.trim()) +
-        '<div id="missingCode">' +
-        input("exception", "Se manca il codice, indica il motivo") +
-        "</div>" +
-        input("clerk", "Operatore", data.operator || "") +
-        '<label class="verifyMail"><input type="checkbox" id="verifiedMail">Ho verificato destinatario, delega firmata e condizioni di accettazione per questo invio.</label>', "flow", "Registra invio", "post/" + k);
-    function refresh() {
-        const a = currentGrant(val("addressee"), kind);
-        el("grantStatus").textContent = !val("addressee")
-            ? "Scegli il nominativo riportato sull’invio."
-            : a
-                ? "Delega registrata dal " +
-                    fmt(a.from) +
-                    (a.until ? " fino al " + fmt(a.until) : "") +
-                    ". Controlla il documento."
-                : "Nessuna delega attiva registrata. Verifica il documento originale. La conferma vale solo per questo invio.";
-        field("verifiedMail").checked = false;
-    }
-    field("f-addressee").onchange = refresh;
-    const code = field("f-code");
-    function toggle() {
-        el("missingCode").hidden = !!code.value.trim();
-    }
-    code.oninput = toggle;
-    toggle();
-    refresh();
-}
-function postalRecord(d, h, kind, code) {
-    const m = d.members.find((m) => m.id === val("addressee") && m.h === h && active(m));
-    if (!m || !field("verifiedMail").checked || !val("clerk"))
-        throw Error("Verifica l’intestatario, la delega e l’operatore prima di registrare.");
-    if (!code && !val("exception"))
-        throw Error("Inserisci il codice o motiva la sua assenza.");
-    return {
-        addressee: full(person(m.p)),
-        memberId: m.id,
-        mandate: currentGrant(m.id, kind, d)?.id || "singolo",
-        exception: code ? "" : val("exception"),
-        operator: val("clerk"),
-    };
-}
 function scanMatches(raw) {
     const t = norm(raw);
     if (!t)
@@ -7868,6 +7964,7 @@ function closeBatch(d, k) {
     if (k === "arrival") {
         delete d.expected;
         delete d.carrier;
+        delete d.sessionRef;
     }
 }
 async function deskAction(key) {
@@ -7908,7 +8005,8 @@ async function deskAction(key) {
         };
         if (op === "edit")
             return modal("Correggi #" + p.no, input("arrived", "Arrivo · ora locale", local(p.received), "datetime-local") +
-                input("tracking", "Codice invio", p.tracking || "") +
+                input("tracking", "Numero invio", p.tracking || "") +
+                (p.mandate ? input("sender", "Mittente", p.sender || "") : "") +
                 input("why", "Motivo della modifica") +
                 input("clerk", "Operatore", d.operator || ""), "desk", "Salva rettifica", "correct/" + id);
         const code = val("tracking"), arrival = new Date(val("arrived"));
@@ -7928,19 +8026,27 @@ async function deskAction(key) {
             when(p.received),
             p.tracking,
             p.exception,
+            p.sender,
         ]
             .filter(Boolean)
             .join(" · "));
         if (local(p.received) !== val("arrived"))
             p.received = arrival.toISOString();
         p.tracking = code;
-        p.exception = specialMail(p.kind) && !code ? val("why") : "";
+        if (p.mandate)
+            p.sender = val("sender");
+        if (code)
+            p.exception = "";
         await commit(d, "Rettifica salvata");
         return flowAction("inspect/" + id);
     }
     if (op === "new") {
         const m = d.members.find((m) => m.id === id && active(m));
-        return modal("Delega · " + full(person(m.p)), select("scope", "Tipo di invio", choices([...parcelTypes.slice(4), "Entrambi"])) +
+        return modal("Delega · " + full(person(m.p)), select("scope", "Tipo di invio", choices([
+            ...parcelTypes.slice(4),
+            "Entrambi",
+            ...(d.customKinds || []).filter((k) => k.grant).map((k) => k.name),
+        ])) +
             input("start", "Valida dal", today(), "date") +
             input("untilGrant", "Scadenza inclusa · facoltativa", "", "date") +
             input("clerk", "Operatore", d.operator || "") +
@@ -8162,6 +8268,7 @@ function packLabel(p, g, selectable = true) {
         "</b> · " +
         esc(p.kind) +
         (p.addressee ? " · " + esc(p.addressee) : "") +
+        stamp(p) +
         (p.exception ? ' <b class="missing">Codice mancante</b>' : "") +
         "<small>" +
         esc(whereIs(p)) +
@@ -8217,6 +8324,7 @@ function flowSession() {
                 .map((g) => {
                 const ps = entries.filter((x) => x.g === g);
                 return ("<h3>" +
+                    icon("users-round") +
                     esc(gname(g)) +
                     " · " +
                     ps.length +
@@ -8225,8 +8333,10 @@ function flowSession() {
                         .map(({ p }) => '<div class="logItem ' +
                         (p.id === lastTicket ? "fresh" : "") +
                         '">' +
-                        fb("inspect/" + p.id, parcelIcon(p.kind), "#" + p.no + " · " + esc(p.kind), "plain") +
-                        (!p.end ? fb("void/" + p.id, "trash-2", "", "plain") : "") +
+                        fb("inspect/" + p.id, parcelIcon(p.kind), "#" + p.no + " · " + esc(p.kind) + stamp(p), "plain") +
+                        (!p.end
+                            ? fb("void/" + p.id, "trash-2", '<span class="srOnly">Annulla #' + p.no + "</span>", "plain")
+                            : "") +
                         "</div>")
                         .join(""));
             })
@@ -8253,6 +8363,9 @@ function paintFlow() {
                 " " +
                 esc(flowAddr(g)) +
                 "</h2>" +
+                (!outbound
+                    ? trButton("stock", "boxes", "Giacenze · " + ps.length)
+                    : "") +
                 fb("clear", "search", "Cambia nucleo") +
                 "</div>" +
                 (outbound
@@ -8262,37 +8375,24 @@ function paintFlow() {
                             .map((m) => fb("person/" + m.p, "user", esc(pName(person(m.p))), collector === m.p ? "chosen" : "sub"))
                             .join("") +
                         "</div>"
-                    : '<div class="line">' +
-                        destination(flowPlace) +
-                        '<input id="track" placeholder="Codice vettore facoltativo"></div><p>Un clic per pacco · Verifica guidata per raccomandate e atti</p><div class="kinds">' +
+                    : '<div class="line kindHead"><b>' +
+                        icon("package") +
+                        " Tipo di collo</b><div>" +
+                        fb("multiple", "boxes", "Più uguali") +
+                        fb("other", "plus", "Altro") +
+                        '</div></div><div class="kinds">' +
                         typesUI() +
+                        '</div><div id="afterKind">' +
+                        (last ? ticket(last, g) : "") +
+                        "</div>") +
+                (outbound
+                    ? '<div class="line"><h3>Giacenze · ' +
+                        ps.length +
+                        "</h3>" +
+                        fb("take", "hand", "Conferma ritiro", "") +
                         "</div>" +
-                        fb("multiple", "boxes", "Più pacchi uguali") +
-                        btn("logistics", "settings", "Tipi", "types", "plain") +
-                        '<div class="mailContacts">' +
-                        householdMembers(g.id)
-                            .map((m) => btn("openPerson", "file-check", esc(full(person(m.p))) +
-                            " · Deleghe " +
-                            parcelTypes.slice(4).filter((k) => currentGrant(m.id, k))
-                                .length +
-                            "/2", m.p, "plain"))
-                            .join("") +
-                        "</div>" +
-                        (last
-                            ? '<div class="ticket">' +
-                                icon("pen-line") +
-                                " Scrivi sul pacco <strong>#" +
-                                last.no +
-                                "</strong>" +
-                                fb("void/" + last.id, "undo-2", "Annulla registrazione") +
-                                "</div>"
-                            : "")) +
-                '<div class="line"><h3>Giacenze · ' +
-                ps.length +
-                "</h3>" +
-                (outbound ? fb("take", "hand", "Conferma ritiro", "") : "") +
-                "</div>" +
-                ps.map((p) => packLabel(p, g, outbound)).join("")
+                        ps.map((p) => packLabel(p, g, true)).join("")
+                    : "")
             : "") +
         "</section>";
     const log = flowSession();
@@ -8301,7 +8401,17 @@ function paintFlow() {
             fb("arrival", "package-plus", "Ricezione", outbound ? "plain" : "chosen") +
             fb("pickup", "hand", "Ritiro", outbound ? "chosen" : "plain") +
             "</div>" +
-            fb("operator", "user", esc(data.operator || "Indica operatore")) +
+            '<div class="sessionPeek">' +
+            trButton("session", "list", (outbound ? "Ritirati" : "Ricevuti") +
+                " · " +
+                sessionItems(data, directionKey()).length) +
+            "</div><div>" +
+            (!outbound
+                ? trButton("ref", "hash", esc(data.sessionRef || "Codice sessione"))
+                : "") +
+            fb("operator", "user", esc(data.operator || "Operatore")) +
+            trButton("theme", "sun", "Tema") +
+            "</div>" +
             "</div>" +
             (!outbound ? courierPanel() : "") +
             '<div class="flowGrid ' +
@@ -8318,6 +8428,11 @@ function paintFlow() {
             ? exact
             : gs.filter((g) => groupMatches(g, t) ||
                 addresses(g.id).some((a) => unitKeys(unit(a.u)).some((k) => k.includes(t))));
+        if (!found.length && t.length >= 4 && !termFlow.startsWith("#"))
+            found.push(...gs.filter((g) => [
+                gname(g),
+                ...householdMembers(g.id).map((m) => full(person(m.p))),
+            ].some((n) => n.split(/[- ]+/).some((w) => similar(norm(w), t)))));
         el("findFlow").innerHTML =
             who && !t
                 ? ""
@@ -8351,14 +8466,9 @@ function paintFlow() {
     };
     if (el("destination"))
         field("destination").onchange = (e) => (flowPlace = e.target.value);
-    if (el("track"))
-        field("track").onkeydown = (e) => {
-            if (e.key === "Enter")
-                e.preventDefault();
-        };
     matches();
     bindPacks();
-    if (!editor.open)
+    if (!editor.open && !who && matchMedia("(pointer:fine)").matches)
         q.focus({ preventScroll: true });
 }
 function bindPacks() {
@@ -8418,7 +8528,9 @@ function paintStore() {
         (!storeFilter ||
             (storeFilter === "urgent" && priority(p).propose) ||
             (storeFilter === "mail" && specialMail(p.kind)) ||
-            (storeFilter === "missing" && p.exception) ||
+            (storeFilter === "missing" &&
+                (p.exception ||
+                    (!p.tracking && (p.mandate || specialMail(p.kind))))) ||
             (storeFilter === "old"
                 ? !p.end && calendarAge(p.received) >= 3
                 : storeFilter === "big"
@@ -8579,15 +8691,7 @@ function paintStore() {
 async function flowAction(key, ctx) {
     const targetId = ctx?.h ?? who, selected = ctx ? new Set(ctx.ids) : pile;
     const [op, id] = key.split("/"), d = copy(data), g = d.groups.find((t) => t.id === targetId), now = new Date().toISOString(), all = stock(d), item = all.find((x) => x.p.id === id);
-    if ([
-        "receive",
-        "post",
-        "other",
-        "custom",
-        "createType",
-        "take",
-        "complete",
-    ].includes(op) &&
+    if (["receive", "post", "other", "custom", "take", "complete"].includes(op) &&
         (!g || g.closed || (!ctx && termFlow)))
         throw Error("Seleziona un nucleo attivo.");
     const marked = all.filter((x) => selected.has(x.p.id) && !x.p.end);
@@ -8606,7 +8710,10 @@ async function flowAction(key, ctx) {
         }
         termFlow = "";
         flowPlace = "";
-        return paintFlow();
+        paintFlow();
+        if (found && !outbound)
+            document.querySelector(".kinds")?.scrollIntoView({ block: "nearest" });
+        return;
     }
     if (op === "card") {
         clearPick();
@@ -8655,8 +8762,6 @@ async function flowAction(key, ctx) {
     if (op === "multiple") {
         if (!g || outbound || termFlow || g.closed)
             throw Error("Seleziona un nucleo.");
-        if (field("track").value.trim())
-            throw Error("Registra singolarmente i pacchi con un codice.");
         return modal("Pacchi uguali · " + gname(g), select("type", "Dimensione", choices(parcelTypes.slice(0, 4)), "Medio") +
             input("qty", "Quantità", "2", "number") +
             "<p>" +
@@ -8686,6 +8791,7 @@ async function flowAction(key, ctx) {
             place: binPath(flowPlace),
             registered: now,
             carrier: d.carrier || "",
+            sessionRef: d.sessionRef,
             received: now,
             notices: [],
             operator: d.operator || "",
@@ -8702,24 +8808,22 @@ async function flowAction(key, ctx) {
     }
     if (op === "other")
         return chooseOther(ctx);
-    if (["receive", "post", "custom", "createType"].includes(op)) {
+    if (["receive", "post", "custom"].includes(op)) {
         if (ctx)
             d.carrier = ctx.carrier;
         const placeId = ctx?.bin ?? flowPlace;
         const kind = kindName(d, op, id);
         if (!kind || (!ctx && outbound))
             throw Error("Seleziona un tipo in Ricezione.");
-        if (specialMail(kind) && op === "receive")
-            return postalDialog(g, id, ctx?.code);
-        const tracking = op === "createType"
-            ? val("otherCode")
-            : op === "post"
-                ? val("code")
-                : (ctx?.code ?? field("track").value.trim());
+        const needs = specialMail(kind) ||
+            d.customKinds?.some((k) => k.name === kind && k.grant);
+        if (needs && op !== "post")
+            return postalDialog(g, op === "custom" ? "c" + id : id, ctx);
+        if (!ctx && editor.open)
+            editor.close();
+        const tracking = op === "post" ? val("code") : ctx?.code || "";
         checkCode(tracking);
-        const extra = specialMail(kind)
-            ? postalRecord(d, g.id, kind, tracking)
-            : {};
+        const extra = needs ? postalRecord(d, g.id, kind) : {};
         const no = all.reduce((m, x) => Math.max(m, x.p.no), d.progressive || 0) + 1;
         if (d.fullBins?.includes(placeId) &&
             !confirm("Zona piena. Confermi la posizione?"))
@@ -8736,6 +8840,7 @@ async function flowAction(key, ctx) {
             ...extra,
             registered: now,
             carrier: d.carrier || "",
+            sessionRef: d.sessionRef,
             notices: [],
         };
         d.progressive = no;
@@ -8743,7 +8848,13 @@ async function flowAction(key, ctx) {
         addSession(d, "arrival", [p.id]);
         if (!ctx)
             lastTicket = p.id;
-        return commit(d, "Registrato #" + no + " · " + gname(g));
+        await commit(d, "Registrato #" + no + " · " + gname(g));
+        const panel = document.querySelector(".markPanel");
+        if (!ctx && panel) {
+            panel.classList.add("newNumber");
+            panel.scrollIntoView({ block: "nearest" });
+        }
+        return;
     }
     if (op === "take" || op === "complete") {
         if ((!ctx && !outbound) ||
@@ -8752,7 +8863,7 @@ async function flowAction(key, ctx) {
             marked.some((x) => x.g.id !== targetId))
             throw Error("Scegli i pacchi di un solo nucleo.");
         const picked = ctx?.recipient ?? collector;
-        const special = marked.some((x) => specialMail(x.p.kind));
+        const special = marked.some((x) => specialMail(x.p.kind) || !!x.p.mandate);
         if (picked && !householdMembers(targetId).some((m) => m.p === picked))
             throw Error("Verifica il ritirante.");
         if (op === "take")
@@ -8775,7 +8886,7 @@ async function flowAction(key, ctx) {
         for (const { p } of marked)
             Object.assign(p, {
                 handoff,
-                verifiedPickup: specialMail(p.kind),
+                verifiedPickup: specialMail(p.kind) || !!p.mandate,
                 end: now,
                 result: "Ritirato",
                 collector: name,
@@ -8798,13 +8909,17 @@ async function flowAction(key, ctx) {
             esc([
                 p.kind,
                 p.carrier,
+                p.sessionRef && "Sessione " + p.sessionRef,
+                p.sender && "Mittente " + p.sender,
                 p.registered && "Registrato " + when(p.registered),
                 whereIs(p),
                 when(p.received),
                 p.tracking,
                 p.addressee,
                 p.exception && "Codice assente · " + p.exception,
+                p.waiver && "SENZA DELEGA · " + p.waiver,
                 p.mandate &&
+                    !p.waiver &&
                     (p.mandate === "singolo"
                         ? "Verifica singolo invio"
                         : "Delega registrata e verificata"),
@@ -9456,19 +9571,112 @@ const shapes = [
     "briefcase",
     "box",
 ];
+let drawingId = 0;
 function glyph(i) {
-    const path = [
-        '<path d="M7 11h18v13H7zM7 15h18M16 11v4"/><text x="16" y="22">S</text>',
-        '<path d="M4 8h24v18H4zM4 13h24M16 8v5"/><text x="16" y="23">M</text>',
-        '<path d="M2 4h28v25H2zM2 10h28M16 4v6"/><text x="16" y="23">L</text>',
-        '<path d="M2 9h28v15H2zM2 5h28M5 2 2 5l3 2M27 2l3 3-3 2"/><text x="16" y="20">XL</text>',
-        '<path d="M2 7h28v19H2zM2 8l14 10L30 8"/><rect x="18" y="15" width="13" height="14" rx="3" fill="white"/><text x="24.5" y="25">R</text>',
-        '<path d="M5 2h15l6 6v22H5zM20 2v7h6M10 10h5M10 15h11"/><circle cx="21" cy="22" r="5" fill="white"/><path d="M19 27l-2 4M23 27l2 4"/>',
-    ][i];
-    return ('<svg class="objectIcon object' +
-        i +
-        '" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">' +
-        path +
+    let g = "grad" + drawingId++, k = i;
+    let body = "";
+    if (i < 4) {
+        let w = [48, 66, 79, 98][i], h = [21, 29, 36, 47][i], a = 55 - w / 2, b = a + w, c = a + w * 0.62, z = 76 - w * 0.105 - h, y = w * 0.21;
+        body =
+            '<g transform="translate(' +
+                a +
+                " " +
+                z +
+                ") scale(" +
+                w / 100 +
+                " " +
+                y / 21 +
+                ')"><path fill="#f3ce96" d="M0 0 38-15 100 1 62 18Z"/><path fill="#ffeac1" d="M24 7 62-9 76-5 38 11Z"/><path stroke="#b88b50" stroke-width=".7" d="M31 9 69-7"/></g>' +
+                '<path fill="url(#' +
+                g +
+                ')" d="M' +
+                a +
+                " " +
+                z +
+                "l" +
+                (c - a) +
+                " " +
+                (y * 18) / 21 +
+                "v" +
+                h +
+                "l-" +
+                (c - a) +
+                " -" +
+                (y * 18) / 21 +
+                'Z"/><path fill="#b77e45" d="M' +
+                c +
+                " " +
+                (z + (y * 18) / 21) +
+                "L" +
+                b +
+                " " +
+                (z + y / 21) +
+                "v" +
+                h +
+                "L" +
+                c +
+                " " +
+                (z + (y * 18) / 21 + h) +
+                'Z"/>' +
+                '<g transform="translate(' +
+                a +
+                " " +
+                z +
+                ') skewY(16)"><path fill="#f9dda9" d="M' +
+                w * 0.24 +
+                " 0h" +
+                w * 0.14 +
+                "v" +
+                h * 0.41 +
+                "h-" +
+                w * 0.14 +
+                'Z"/><g transform="translate(' +
+                w * 0.07 +
+                " " +
+                h * 0.55 +
+                ") scale(" +
+                w / 100 +
+                ')"><rect width="22" height="10" rx="1" fill="#fff9ee"/><path stroke="#614d38" d="M3 2v6m2-6v6m3-6v6m1-6v6m3-6v6m2-6v6m3-6v6m2-6v6"/></g></g><path fill="#815326" d="M' +
+                (b - 13) +
+                " " +
+                (z + h - 5) +
+                'v-5l-2 .6 3-5 3 3-2 .8v5z"/>';
+    }
+    else if (i === 6)
+        body =
+            '<g transform="translate(11 52) rotate(-23)"><rect width="90" height="24" rx="8" fill="url(#' +
+                g +
+                ')"/><ellipse cx="88" cy="12" rx="6" ry="12" fill="#996a43"/><path stroke="#fff4dd" stroke-width="16" d="M47 0v24"/></g>';
+    else {
+        let green = false;
+        body =
+            '<g transform="rotate(-9 56 44)"><rect x="14" y="21" width="84" height="54" rx="4" fill="' +
+                (green ? "#76ab81" : "#bac6d0") +
+                '"/><rect x="14" y="18" width="84" height="54" rx="3" fill="' +
+                (green ? "#b8e3b8" : "#faf9ef") +
+                '" stroke="' +
+                (green ? "#649870" : "#aebac5") +
+                '"/><path d="M14 20 53 49Q56 52 59 49L98 20" fill="' +
+                (green ? "#d4f2cf" : "#fff") +
+                '" stroke="' +
+                (green ? "#88b890" : "#c6ccd1") +
+                '"/><rect x="21" y="51" width="32" height="14" fill="#fff" stroke="#bcc6c7"/><path stroke="#59616b" d="M24 54v8m2-8v8m3-8v8m1-8v8m2-8v8m3-8v8m4-8v8m2-8v8m2-8v8m4-8v8"/><rect x="74" y="23" width="18" height="18" rx="2" fill="' +
+                (green ? "#196345" : "#ba4234") +
+                '"/><text x="83" y="36" font-weight="800" text-anchor="middle" fill="white" font-size="' +
+                (green ? 10 : 12) +
+                '">' +
+                (green ? "AG" : "R") +
+                "</text></g>";
+    }
+    if (i === 5)
+        body =
+            '<g transform="rotate(6 55 43)"><path fill="#71ad84" d="M29 9h43l13 13v59H29z"/><path fill="#c2ebc7" stroke="#548866" d="M26 6h43l13 13v59H26z"/><path fill="#78bc8d" d="M69 6v14h13"/><path stroke="#4b8860" stroke-width="2" d="M35 37h37M35 43h37M35 49h22M35 64h12"/><rect x="34" y="13" width="25" height="17" rx="3" fill="#146545"/><text x="46" y="26" style="fill:white;font-size:12px">AG</text><circle cx="68" cy="64" r="8" fill="none" stroke="#398b57" stroke-width="3"/></g>';
+    return ('<svg class="art objectIcon" width="32" height="28" viewBox="0 0 110 86" aria-hidden="true"><defs><linearGradient id="' +
+        g +
+        '" x2="0.35" y2="1"><stop stop-color="#ebbc7e"/><stop offset="1" stop-color="#d89c5b"/></linearGradient></defs><ellipse cx="55" cy="76" rx="' +
+        ([27, 35, 40, 49][k] || 40) +
+        '" ry="6" fill="#121c28" opacity=".10"/>' +
+        body +
         "</svg>");
 }
 function courierPanel() {
@@ -9506,52 +9714,24 @@ function typesUI(actionName = "flow") {
             ? btn(actionName, parcelIcon(k.name), esc(k.name), "custom/" + i, "sub")
             : "")
             .join("") +
-        btn(actionName, "plus", "Altro", "other", "sub"));
+        (actionName === "inline"
+            ? btn(actionName, "plus", "Altro", "other", "sub")
+            : ""));
 }
 function chooseOther(ctx) {
     const types = data.customKinds || [];
-    modal("Altro collo", select("customType", "Tipo", [
-        ["", "Nuovo tipo"],
-        ...types.map((k, i) => [String(i), k.name]),
-    ]) +
-        '<div id="createType">' +
-        input("kindName", "Nome del tipo") +
-        select("symbol", "Icona", shapes.map((s, i) => [
-            s,
-            [
-                "Pacco",
-                "Indumento",
-                "Regalo",
-                "Busta",
-                "Documento",
-                "Borsa",
-                "Valigetta",
-                "Scatola",
-            ][i],
-        ])) +
-        '<label class="verifyMail"><input type="checkbox" id="quickKind">Mostra tra le scelte rapide</label></div>' +
-        input("otherCode", "Codice vettore facoltativo", ctx?.code ?? field("track").value.trim()), ctx ? "inline" : "flow", "Registra", "createType");
-    field("f-customType").onchange = () => {
-        el("createType").hidden = val("customType") !== "";
-    };
+    info("Altro · Tipi di collo", types
+        .map((k, i) => '<div class="line">' +
+        btn(ctx ? "inline" : "flow", parcelIcon(k.name), esc(k.name) + (k.grant ? " · Delega" : ""), "custom/" + i) +
+        btn("transit", "settings", "Modifica", "type/" + i, "sub") +
+        btn("transit", "trash-2", "Elimina", "del/" + i, "sub") +
+        "</div>")
+        .join("") + btn("transit", "plus", "Crea tipo", "type/new", "sub"));
 }
 function kindName(d, op, id) {
-    if (op === "receive" || op === "post")
-        return parcelTypes[+id];
-    if (op === "custom" || val("customType") !== "")
-        return d.customKinds?.[Number(op === "custom" ? id : val("customType"))]
-            ?.name;
-    const name = val("kindName");
-    if (!norm(name) ||
-        name.length > 48 ||
-        [...parcelTypes, "Altro", ...(d.customKinds || []).map((t) => t.name)].some((t) => norm(t) === norm(name)))
-        throw Error("Scegli un nome distinto dai tipi esistenti.");
-    (d.customKinds ??= []).push({
-        name,
-        symbol: val("symbol"),
-        quick: field("quickKind").checked,
-    });
-    return name;
+    if (op === "post" && id.startsWith("c"))
+        return d.customKinds?.[+id.slice(1)]?.name;
+    return op === "custom" ? d.customKinds?.[+id]?.name : parcelTypes[+id];
 }
 const terms = [
     [
@@ -9593,6 +9773,14 @@ const terms = [
         "Sessione",
         "Un passaggio del corriere in ricezione oppure un gruppo di ritiri. Termina sessione prepara il banco per la successiva.",
     ],
+    [
+        "Codice sessione",
+        "Riferimento facoltativo condiviso dai colli della stessa ricezione. Il numero di invio identifica invece la singola spedizione.",
+    ],
+    [
+        "Deroga",
+        "Ricezione senza delega registrata. Richiede operatore, motivo e conferma. Usare soltanto se consentito.",
+    ],
     ["Corriere", "Vettore che recapita i colli. Amazon può essere il corriere."],
     ["Collo", "Singolo oggetto fisico con un numero # da scrivere sul pacco."],
     [
@@ -9633,6 +9821,14 @@ function glossary() {
 }
 async function logistics(key) {
     const [op, id] = key.split("/");
+    if (op === "carrier" && matchMedia("(max-width:680px)").matches) {
+        const bar = document.querySelector(".carrierBar");
+        if (bar?.querySelector(".chosen") && !bar.classList.contains("open")) {
+            bar.classList.add("open");
+            return;
+        }
+        bar?.classList.remove("open");
+    }
     if (op === "help")
         return glossary();
     if (op === "sort") {
@@ -9644,23 +9840,7 @@ async function logistics(key) {
         }
         return paintStore();
     }
-    if (op === "types")
-        return modal("Tipi personalizzati", (data.customKinds || [])
-            .map((t, i) => '<label class="verifyMail"><input type="checkbox" id="fast' +
-            i +
-            '" ' +
-            (t.quick ? "checked" : "") +
-            ">" +
-            icon(parcelIcon(t.name)) +
-            esc(t.name) +
-            " · Scelta rapida</label>")
-            .join("") ||
-            "<p>Premi Altro durante la ricezione per creare un tipo.</p>", "logistics", "Salva", "fast");
     const d = copy(data);
-    if (op === "fast") {
-        d.customKinds?.forEach((t, i) => (t.quick = field("fast" + i).checked));
-        return commit(d, "Scelte rapide aggiornate");
-    }
     if (op === "carrier" && id === "9")
         return modal("Altro corriere", input("otherCarrier", "Nome facoltativo"), "logistics", "Seleziona", "name");
     const name = op === "carrier"
@@ -9794,7 +9974,8 @@ function parcelTable(rows, history) {
                     v =
                         icon(parcelIcon(p.kind)) +
                             v +
-                            (p.exception ? " · Codice assente" : "");
+                            (p.exception ? " · Codice assente" : "") +
+                            (p.waiver ? " · SENZA DELEGA" : "");
                 if (k === "date" || k === "end")
                     v = when(String(values[k]));
                 if (k === "urgency")
@@ -10161,7 +10342,7 @@ async function fromCard(command) {
                     ]),
                 ], data.carrier || "")) +
             destination("").replace('id="destination"', 'id="cardBin"') +
-            input("cardCode", "Codice vettore facoltativo") +
+            input("cardCode", "Numero invio facoltativo") +
             '<div class="kinds">' +
             typesUI("inline") +
             "</div>" +
@@ -10169,7 +10350,7 @@ async function fromCard(command) {
     }
     if (command.startsWith("receive/") ||
         command === "other" ||
-        command.startsWith("custom/")) {
+        (command.startsWith("custom/") && el("cardBin"))) {
         ctx.carrier = el("f-cardCarrier") ? val("cardCarrier") : data.carrier;
         ctx.bin = field("cardBin").value;
         ctx.code = val("cardCode");
@@ -10180,7 +10361,7 @@ async function fromCard(command) {
         cardOp = undefined;
         showHouse(g.id);
         const panel = editor.querySelector(".parcelPanel");
-        if (["post", "receive", "createType", "custom"].includes(command.split("/")[0]))
+        if (["post", "receive", "custom"].includes(command.split("/")[0]))
             panel.insertAdjacentHTML("afterbegin", '<div class="ticket">Scrivi sul collo <strong>#' +
                 group(g.id).parcels[0].no +
                 "</strong></div>");
@@ -10963,5 +11144,299 @@ if (typeof initializePreview !== "undefined")
         .catch(errorBox);
 else
     run("read");
+const trButton = (op, ic, label, style = "sub") => btn("transit", ic, label, op, style);
+const daysLeft = (until) => Math.round((Date.parse(until) - Date.parse(today())) / 86400000);
+function nearing(a) {
+    return (!!a.until &&
+        mandateState(a) === "Registrata" &&
+        daysLeft(a.until) <= Math.max(...(data.alertDays || [30, 7, 1])));
+}
+function dueGrants() {
+    return (data.mandates || [])
+        .filter(nearing)
+        .sort((a, b) => a.until.localeCompare(b.until));
+}
+function alertsButton() {
+    const count = dueGrants().length;
+    return trButton("alerts", "bell", "Avvisi" + (count ? " · " + count : ""), count ? "sub" : "plain");
+}
+function showAlerts() {
+    const due = dueGrants();
+    info("Avvisi · Deleghe in scadenza", due
+        .map((a) => {
+        const m = data.members.find((m) => m.id === a.member);
+        const days = daysLeft(a.until);
+        const tier = Math.min(...(data.alertDays || [30, 7, 1]).filter((n) => days <= n));
+        return ('<div class="line">' +
+            btn("openPerson", "user", esc(full(person(m.p))), m.p, "sub") +
+            "<b>" +
+            esc(a.kind) +
+            " · " +
+            fmt(a.until) +
+            '</b><span class="' +
+            (tier <= 1 ? "absent" : tier <= 7 ? "soon" : "granted") +
+            '">Preavviso ' +
+            tier +
+            " g · " +
+            (days === 0 ? "Oggi" : days === 1 ? "Domani" : days + " giorni") +
+            "</span></div>");
+    })
+        .join("") || "<p>Nessuna delega in scadenza.</p>");
+    editor.insertAdjacentHTML("beforeend", trButton("threshold", "settings", "Preavvisi · " + (data.alertDays || [30, 7, 1]).join(", ") + " giorni"));
+    lucide.createIcons();
+}
+function grantLabel(member, kind) {
+    const a = currentGrant(member, kind) ||
+        data.mandates?.find((a) => a.member === member && a.kind === kind);
+    const status = !a
+        ? "Assente"
+        : nearing(a)
+            ? "In scadenza"
+            : mandateState(a) === "Registrata"
+                ? "Valida"
+                : mandateState(a);
+    return status + (a?.until && !a.revoked ? " · " + fmt(a.until) : "");
+}
+function postalDialog(g, k, ctx) {
+    const kind = kindName(data, "post", k);
+    const ms = householdMembers(g.id);
+    if (!ms.length)
+        throw Error("Completa prima l’anagrafica del nucleo.");
+    const html = '<div class="mailContacts">' +
+        ms
+            .map((m) => btn("openPerson", "file-check", esc(full(person(m.p))) + " · " + esc(grantLabel(m.id, kind)), m.p, currentGrant(m.id, kind)
+            ? nearing(currentGrant(m.id, kind))
+                ? "soon"
+                : "granted"
+            : "absent"))
+            .join("") +
+        "</div>" +
+        select("addressee", "Destinatario sull’invio", [
+            ...(ms.length > 1 ? [["", "Scegli il destinatario"]] : []),
+            ...ms.map((m) => [m.id, full(person(m.p))]),
+        ]) +
+        '<p id="grantStatus" role="status"></p><div class="mailFields">' +
+        input("mailSender", "Mittente · facoltativo") +
+        input("code", "Numero invio · facoltativo", ctx?.code || "") +
+        "</div>" +
+        '<div id="noGrant" hidden><label class="verifyMail"><input type="checkbox" id="overrideGrant">Registra eccezionalmente SENZA DELEGA</label><div id="waiverFields" hidden>' +
+        input("waiverBy", "Operatore", data.operator || "") +
+        input("reasonGrant", "Motivo della deroga") +
+        "<p>Procedi solo se consentito. La deroga resterà nello storico.</p></div></div>";
+    if (ctx)
+        modal(kind + " · " + gname(g), html, "inline", "Registra invio", "post/" + k);
+    else {
+        editor.close();
+        el("afterKind").innerHTML =
+            '<div class="grantBox"><div class="line"><h3>' +
+                esc(kind) +
+                " · Deleghe</h3>" +
+                trButton("cancel", "x", "Annulla") +
+                "</div>" +
+                html +
+                btn("flow", "check", "Registra invio", "post/" + k) +
+                "</div>";
+        lucide.createIcons();
+        el("afterKind").scrollIntoView({ block: "nearest" });
+    }
+    function refresh() {
+        const mid = val("addressee");
+        field("overrideGrant").checked = false;
+        el("grantStatus").textContent = mid
+            ? "Delega · " + grantLabel(mid, kind)
+            : "Seleziona il destinatario per continuare.";
+        el("noGrant").hidden = !mid || !!currentGrant(mid, kind);
+        el("waiverFields").hidden = true;
+    }
+    field("overrideGrant").onchange = () => (el("waiverFields").hidden = !field("overrideGrant").checked);
+    field("f-addressee").onchange = refresh;
+    refresh();
+}
+function postalRecord(d, h, kind) {
+    const m = d.members.find((m) => m.id === val("addressee") && m.h === h && active(m));
+    if (!m)
+        throw Error("Seleziona il destinatario dell’invio.");
+    const grant = currentGrant(m.id, kind, d);
+    if (!grant &&
+        (!field("overrideGrant").checked || !val("reasonGrant") || !val("waiverBy")))
+        throw Error("Delega non valida. Per la deroga servono conferma, motivo e operatore.");
+    return {
+        addressee: full(person(m.p)),
+        memberId: m.id,
+        mandate: grant?.id || "deroga",
+        sender: val("mailSender"),
+        operator: grant ? d.operator || "" : val("waiverBy"),
+        waiver: grant ? "" : val("waiverBy") + " · " + val("reasonGrant"),
+    };
+}
+function stamp(p) {
+    return p.waiver ? ' <b class="absent">SENZA DELEGA</b>' : "";
+}
+function ticket(p, g) {
+    const t = new Date(p.received);
+    return ('<div class="markPanel" role="status"><div><b>' +
+        icon("pen-line") +
+        " SCRIVI SUL COLLO</b><strong>#" +
+        p.no +
+        '</strong></div><div class="markData"><b>' +
+        esc(p.kind) +
+        " · " +
+        esc(gname(g)) +
+        "</b>" +
+        stamp(p) +
+        "<div>" +
+        icon("map-pin") +
+        esc(whereIs(p)) +
+        "</div>" +
+        trButton("sort/" + p.id, "layout-grid", "Smista ora", "") +
+        fb("inspect/" + p.id, "info", "Dettagli", "sub") +
+        '</div><div class="markDate">' +
+        icon("calendar") +
+        t.toLocaleDateString("it-IT") +
+        icon("clock") +
+        t.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) +
+        btn("desk", "calendar-clock", "Modifica", "edit/" + p.id, "sub") +
+        "</div></div>");
+}
+async function transitAction(key) {
+    const [op, id, where] = key.split("/");
+    const d = copy(data), list = (d.customKinds ??= []), k = list[+id];
+    if (op === "cancel")
+        return paintFlow();
+    if (op === "alerts")
+        return showAlerts();
+    if (op === "threshold")
+        return modal("Avvisi di scadenza", input("daysAlert", "Giorni di preavviso, separati da virgola", (data.alertDays || [30, 7, 1]).join(", ")), "transit", "Salva", "saveDays");
+    if (op === "saveDays") {
+        const days = val("daysAlert").split(",").map(Number);
+        if (days.some((n) => !Number.isInteger(n) || n < 1 || n > 365))
+            throw Error("Scegli valori da 1 a 365.");
+        d.alertDays = [...new Set(days)].sort((a, b) => b - a);
+        return commit(d, "Preavvisi salvati");
+    }
+    if (op === "theme")
+        return info("Luminosità · Transiti", ["Chiaro", "Grigio medio", "Grigio scuro", "Scuro"]
+            .map((s, i) => trButton("set/" + i, "sun", s))
+            .join(""));
+    if (op === "set") {
+        document.body.dataset.theme = id;
+        editor.close();
+        return;
+    }
+    if (op === "session") {
+        const open = document
+            .querySelector(".flowGrid")
+            ?.classList.toggle("expanded");
+        document
+            .querySelector(".sessionPeek button")
+            ?.setAttribute("aria-expanded", String(!!open));
+        if (open)
+            document.querySelector(".logBox")?.scrollIntoView({ block: "nearest" });
+        return;
+    }
+    if (op === "stock")
+        return info("Giacenze · " + gname(group(who)), (group(who).parcels || [])
+            .filter((p) => !p.end)
+            .map((p) => fb("inspect/" + p.id, parcelIcon(p.kind), "#" +
+            p.no +
+            " · " +
+            esc(p.kind) +
+            " · " +
+            esc(whereIs(p)) +
+            stamp(p)))
+            .join("") || "Nessuna giacenza");
+    if (op === "ref")
+        return modal("Riferimento della sessione", input("sessionRef", "Codice comune a tutti i colli · facoltativo", d.sessionRef || ""), "transit", "Applica alla sessione", "saveRef");
+    if (op === "saveRef") {
+        d.sessionRef = val("sessionRef");
+        for (const g of d.groups)
+            for (const p of g.parcels || [])
+                if (idsFor(d, "arrival").includes(p.id))
+                    p.sessionRef = d.sessionRef;
+        return commit(d, "Riferimento aggiornato");
+    }
+    if (op === "type")
+        return modal(k ? "Modifica tipo" : "Crea tipo", input("kindName", "Nome", k?.name || "") +
+            select("symbol", "Simbolo", shapes.map((s, i) => [
+                s,
+                [
+                    "Pacco",
+                    "Indumento",
+                    "Regalo",
+                    "Busta",
+                    "Documento",
+                    "Borsa",
+                    "Valigetta",
+                    "Scatola",
+                ][i],
+            ]), k?.symbol || shapes[0]) +
+            '<label class="verifyMail"><input type="checkbox" id="quickKind" ' +
+            (k?.quick ? "checked" : "") +
+            '>Mostra tra le scelte rapide</label><label class="verifyMail"><input type="checkbox" id="grantKind" ' +
+            (k?.grant ? "checked" : "") +
+            ">Richiede delega</label>", "transit", "Salva", "save/" + id);
+    if (op === "del")
+        return modal("Elimina " + k.name + "?", "<p>Gli invii registrati resteranno nello storico.</p>", "transit", "Elimina", "remove/" + id);
+    if (op === "save" || op === "remove") {
+        const linked = (n) => d.mandates?.some((a) => a.kind === n && !a.revoked && (!a.until || a.until >= today()));
+        if (k &&
+            linked(k.name) &&
+            (op === "remove" ||
+                k.name !== val("kindName") ||
+                !field("grantKind").checked))
+            throw Error("Il tipo ha deleghe in corso. Verifica prima le deleghe.");
+        if (op === "remove")
+            list.splice(+id, 1);
+        else {
+            const name = val("kindName");
+            if (!norm(name) ||
+                name.length > 48 ||
+                [
+                    ...parcelTypes,
+                    "Entrambi",
+                    "Altro",
+                    ...list.filter((v) => v !== k).map((v) => v.name),
+                ].some((v) => norm(v) === norm(name)))
+                throw Error("Indica un nome distinto, fino a 48 caratteri.");
+            list[k ? +id : list.length] = {
+                name,
+                symbol: val("symbol"),
+                quick: field("quickKind").checked,
+                grant: field("grantKind").checked,
+            };
+        }
+        return commit(d, op === "remove"
+            ? "Tipo eliminato"
+            : "Tipo salvato · Selezionalo per registrare il collo");
+    }
+    const p = d.groups
+        .flatMap((g) => g.parcels || [])
+        .find((p) => p.id === id && !p.end);
+    if (!p)
+        throw Error("Collo non disponibile.");
+    if (op === "sort")
+        return info("Smista #" + p.no, '<div class="binChoices">' +
+            (data.bins || [])
+                .map((b) => trButton("put/" + id + "/" + b.id, "map-pin", esc(binPath(b.id)) +
+                (data.fullBins?.includes(b.id) ? " · Piena" : "")))
+                .join("") +
+            trButton("put/" + id + "/", "clock", "Da smistare") +
+            "</div>");
+    if (op === "put") {
+        if (where && !d.bins?.some((b) => b.id === where))
+            throw Error("Posizione non disponibile.");
+        if (d.fullBins?.includes(where) && !confirm("Zona piena. Confermi?"))
+            return;
+        const moved = p;
+        (moved.events ??= []).push(when(new Date().toISOString()) +
+            " · " +
+            whereIs(p) +
+            " → " +
+            binPath(where));
+        p.bin = where;
+        p.place = binPath(where);
+        return commit(d, "#" + p.no + " · " + p.place);
+    }
+}
 
 </script></body></html>
