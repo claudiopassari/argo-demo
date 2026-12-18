@@ -2683,6 +2683,30 @@ body:has(.ops) header {
  main h1{font-size:20px;margin:4px 0}
  .ops .carrier img{height:18px}
 }
+.familySvc,.svcMain{margin:16px 0;padding:16px;background:white;border:1px solid #d5e4e9;border-radius:14px}
+.familySvc h3{margin:0 0 10px}
+.svcActions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}
+.svcActions button{font-size:14px;padding:10px 12px}
+.svcSearch{display:grid;grid-template-columns:3fr 1fr;gap:12px;margin:12px 0}
+.svcSearch input,.svcSearch select{width:100%;margin-top:5px}
+button.svcRow{width:100%;min-width:0;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:13px;text-align:left;border:1px solid #dbe5e8;margin:6px 0;padding:12px;background:white;color:#163852;white-space:normal}
+button.svcRow:hover{background:#edf9f7;color:#12534e;border-color:#067e73}
+.svcBody,.svcLog{display:grid;gap:4px;overflow-wrap:anywhere}
+.svcBody small,.svcLog small{font-size:13px;color:#496578;font-weight:400}
+.svcSymbol{display:grid;place-items:center;background:#e4f2f1;color:#07695e;border-radius:10px;width:36px;height:36px}
+.svcState{font-size:13px;font-weight:650;text-align:right;color:#09675d}
+.svcState.due{color:#953e05;background:#fff2df;padding:7px;border-radius:8px}
+.svcLog p{white-space:pre-wrap;margin:2px 0}
+.svcOrigin,.svcEmpty{overflow-wrap:anywhere;color:#476577}
+#edit #svcNote{width:100%;resize:vertical;min-height:84px;font:inherit}
+@media(max-width:600px){
+.svcSearch{grid-template-columns:minmax(0,1fr)}
+.svcMain,.familySvc{padding:9px}
+.svcActions button{font-size:13px;padding:8px}
+button.svcRow{grid-template-columns:30px minmax(0,1fr);padding:9px;gap:6px}
+.svcSymbol{width:28px;height:28px}
+.svcState{grid-column:2;justify-self:start;text-align:left}
+}
 </style>
 <style>
 #demoBar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#e2f5ef;color:#07584e;padding:5px 12px;font:600 13px system-ui;border-radius:10px;margin-bottom:8px}
@@ -2970,9 +2994,9 @@ function argoFixture() {
 }
 
 async function initializePreview() {
-  document.getElementById("mode").textContent = "Prova · 0.11.0";
+  document.getElementById("mode").textContent = "Prova · 0.13.0";
   document.getElementById("note").textContent =
-    "Archivio locale · 0.11.0. Le copie locali si perdono se cancelli i dati del browser.";
+    "Archivio locale · 0.13.0. Le copie locali si perdono se cancelli i dati del browser.";
 
   const uid = newId;
   const db = await new Promise((ok, fail) => {
@@ -3748,6 +3772,8 @@ const kinds = ["Residente", "Proprietario"];
 const options = (id) => select("u", "Interno", [["", "Scegli un interno"], ...liveUnits().map((u) => [u.id, loc(u)])], id);
 const makeRole = (p, u, kind = "Residente", from = today()) => ({ id: newId(), p, u, kind, from, to: "", rank: Date.now() });
 async function action(a, id) {
+    if (a === "service")
+        return serviceAction(id);
     if (a === "tab" && +id === 2) return;
     if (a === "live")
         return changeLive(id);
@@ -4557,6 +4583,7 @@ function render() {
         "Gestione edifici",
         "Transiti",
         "Deposito",
+        "Servizi",
     ]
         .map((t, i) => btn("tab", [
         "users",
@@ -4566,10 +4593,11 @@ function render() {
         "blocks",
         "arrow-left-right",
         "warehouse",
+        "clipboard-list",
     ][i], t, String(i), i === (tab < 2 ? 0 : tab) ? "navActive" : "plain"))
         .join("");
     let links = [...nav.children];
-    nav.replaceChildren(...[4, 0, 5, 6, 2, 3].map((i) => links[i]));
+    nav.replaceChildren(...[4, 0, 5, 6, 7, 2, 3].map((i) => links[i]));
     nav.insertAdjacentHTML("beforeend", btn("logistics", "book-open", "Glossario", "help", "plain"));
     lucide.createIcons();
     if (tab >= 2 || mapView) {
@@ -4593,6 +4621,8 @@ function render() {
         paintLive();
         return;
     }
+    if (tab === 7)
+        return servicePage();
     if (tab >= 5) {
         document.querySelector("h1").textContent =
             tab === 5 ? "Transiti" : "Deposito";
@@ -4760,6 +4790,7 @@ function showHouse(id, selected = "") {
             .join("") +
         (!g.closed ? btn("link", "link", "Collega unità", id, "sub") : "") +
         parcelPanel(g) +
+        familyServices(g) +
         (ms.length
             ? "<h3>" + icon("users-round") + " Componenti e storico</h3>"
             : "") +
@@ -8950,9 +8981,9 @@ function joined(d, u) {
     return (d.assemblies?.find((a) => active(a) && a.units.includes(u))?.units || [u]);
 }
 function prepareDirectory(d, before) {
-    if ((d.schema || 0) > 9)
+    if ((d.schema || 0) > 10)
         throw Error("Archivio più recente. Aggiorna Argo.");
-    d.schema = 9;
+    d.schema = d.services?.length ? 10 : 9;
     const ids = new Set(d.people.map((p) => p.id)), us = new Map(d.units.map((u) => [u.id, u]));
     const taken = new Set();
     for (const a of (d.assemblies ??= [])) {
@@ -9026,6 +9057,7 @@ function prepareDirectory(d, before) {
                 delete p.closedBy;
         }
     }
+    validateServices(d);
 }
 function relocate(d, g, uid, selected) {
     const date = today(), returning = !!g.closed;
@@ -9523,6 +9555,18 @@ function kindName(d, op, id) {
 }
 const terms = [
     [
+        "Custodia",
+        "Mazzo affidato alla portineria. Un prestito temporaneo richiede un rientro. La restituzione definitiva chiude la custodia.",
+    ],
+    [
+        "Segnalazione",
+        "Guasto o richiesta da seguire fino alla chiusura, anche per parti comuni.",
+    ],
+    [
+        "Promemoria",
+        "Attività o messaggio per il turno, con scadenza facoltativa. Consultare Servizi per le scadenze.",
+    ],
+    [
         "Interno",
         "Porta identificata nell’edificio, con un solo citofono configurabile.",
     ],
@@ -9950,7 +9994,7 @@ function searchable(selector) {
         const q = norm(val("lookupDest"));
         const hits = opts.filter((o) => norm(o.label).includes(q));
         list.replaceChildren();
-        for (const o of hits) {
+        for (const o of selector === "svcHouse" ? hits.slice(0, 12) : hits) {
             const b = document.createElement("button");
             b.type = "button";
             b.className = o.value === select.value ? "chosen" : "sub";
@@ -9963,6 +10007,8 @@ function searchable(selector) {
             };
             list.append(b);
         }
+        if (selector === "svcHouse" && hits.length > 12)
+            list.append("Primi 12 risultati. Affina la ricerca.");
         if (!hits.length)
             list.textContent = "Nessuna destinazione trovata.";
         el("choiceDest").textContent = select.value
@@ -10090,9 +10136,7 @@ function serviceSummary(g) {
         (notices
             .map((p) => "<p>#" + p.no + " · " + p.notices.map(when).join(", ") + "</p>")
             .join("") || "Nessun sollecito sui colli in giacenza.") +
-        '</details><details class="block"><summary>' +
-        icon("calendar-clock") +
-        " Altri servizi · in programma</summary><p>Chiavi, promemoria e segnalazioni saranno disponibili nel lotto 4.</p></details>");
+        "</details>");
 }
 let cardOp;
 async function fromCard(command) {
@@ -10152,6 +10196,376 @@ async function fromCard(command) {
         b.dataset.a = "inline";
         b.dataset.id = "back";
     });
+}
+const serviceKinds = ["Chiavi", "Segnalazione", "Promemoria"];
+const serviceIcons = ["key-round", "wrench", "bell"];
+const svcClosed = (s) => s.state === "Chiuso" || s.state === "Restituito";
+function validateServices(d) {
+    const codes = new Set(), ids = new Set();
+    for (const s of d.services || []) {
+        const key = s.kind === "Chiavi";
+        const g = d.groups.find((g) => g.id === s.h);
+        if (!serviceKinds.includes(s.kind) ||
+            !s.title.trim() ||
+            !s.events.length ||
+            !Array.isArray(s.doors) ||
+            !s.id ||
+            ids.has(s.id) ||
+            !/^[a-zA-Z0-9_-]+$/.test(s.id) ||
+            ((s.h || key) && !g) ||
+            !(key
+                ? ["In custodia", "In prestito", "Restituito"]
+                : ["Aperto", "In corso", "Chiuso"]).includes(s.state))
+            throw Error("Scheda servizi non valida.");
+        ids.add(s.id);
+        if (key && !svcClosed(s)) {
+            const code = norm(s.title);
+            if (!code || codes.has(code))
+                throw Error("Usa un codice distinto per ogni mazzo in custodia.");
+            codes.add(code);
+            if (g?.closed ||
+                s.doors.some((u) => !addresses(s.h, d).some((a) => a.u === u)))
+                throw Error("Prima di trasferire o chiudere il nucleo, verifica la restituzione delle chiavi " +
+                    s.title +
+                    " in Servizi.");
+        }
+    }
+}
+const serviceBtn = (id, label, i, cls = "sub") => btn("service", i, label, id, cls);
+const serviceIcon = (s) => serviceIcons[serviceKinds.indexOf(s.kind)];
+function serviceButtons(h = "") {
+    return ('<div class="svcActions">' +
+        serviceKinds
+            .map((k, i) => serviceBtn("new/" + i + "/" + h, ["Registra chiavi", "Nuova segnalazione", "Nuovo promemoria"][i], serviceIcons[i], i === 1 ? "" : "sub"))
+            .join("") +
+        "</div>");
+}
+function serviceName(g) {
+    return [gname(g), ...addresses(g.id).map((a) => unitName(unit(a.u)))].join(" · ");
+}
+const dueNow = (s) => !svcClosed(s) && !!s.due && s.due <= today();
+function serviceList(rows) {
+    return (rows
+        .map((s) => {
+        const log = s.events[s.events.length - 1];
+        const text = s.h ? serviceName(group(s.h)) : "Parti comuni";
+        return ('<button class="svcRow sub" data-a="service" data-id="view/' +
+            s.id +
+            '"><span class="svcSymbol">' +
+            icon(serviceIcon(s)) +
+            '</span><span class="svcBody"><small>' +
+            esc(s.kind) +
+            " · " +
+            esc(text) +
+            "</small><strong>" +
+            esc(s.title) +
+            "</strong><small>" +
+            esc(when(log.at)) +
+            " · " +
+            esc(log.by) +
+            " · " +
+            esc(log.what) +
+            '</small></span><span class="svcState ' +
+            (dueNow(s) ? "due" : "") +
+            '">' +
+            esc(s.state) +
+            (s.due && !svcClosed(s)
+                ? "<br>" +
+                    (s.due === today()
+                        ? "Oggi"
+                        : (s.due < today() ? "Scaduto · " : "Entro ") + esc(fmt(s.due)))
+                : "") +
+            "</span></button>");
+    })
+        .join("") || '<p class="svcEmpty">Nessuna voce corrispondente.</p>');
+}
+function familyServices(g) {
+    const rows = (data.services || []).filter((s) => s.h === g.id);
+    const live = rows.filter((s) => !svcClosed(s)), past = rows.filter(svcClosed);
+    return ('<section class="familySvc"><h3>' +
+        icon("clipboard-list") +
+        " Servizi del nucleo · " +
+        live.length +
+        " aperti</h3>" +
+        (!g.closed ? serviceButtons(g.id) : "") +
+        (live.length ? serviceList(live) : "") +
+        (past.length
+            ? "<details><summary>Storico servizi · " +
+                past.length +
+                "</summary>" +
+                serviceList(past) +
+                "</details>"
+            : "") +
+        "</section>");
+}
+let svcFilter = "Aperti", svcType = "", svcQuery = "";
+function servicePage() {
+    document.querySelector("h1").textContent = "Servizi";
+    const rows = data.services || [];
+    const activeRows = rows.filter((s) => !svcClosed(s));
+    const options = ["Aperti", "In scadenza", "In prestito", "Storico", "Tutti"];
+    const counts = [
+        activeRows.length,
+        rows.filter(dueNow).length,
+        rows.filter((s) => s.state === "In prestito").length,
+        rows.length - activeRows.length,
+        rows.length,
+    ];
+    el("desk").innerHTML =
+        serviceButtons() +
+            '<section class="svcMain"><div class="svcActions">' +
+            options
+                .map((k, i) => serviceBtn("filter/" + i, k + " · " + counts[i], ["inbox", "alarm-clock", "key-round", "history", "list"][i], svcFilter === k ? "" : "sub"))
+                .join("") +
+            '</div><div class="svcSearch">' +
+            input("svcSearch", "Cerca per nucleo, interno, codice o testo", svcQuery) +
+            select("svcType", "Tipo", [["", "Tutti i tipi"], ...choices(serviceKinds)], svcType) +
+            '</div><div id="svcList"></div></section>';
+    function draw() {
+        svcQuery = val("svcSearch");
+        svcType = val("svcType");
+        const list = rows
+            .filter((s) => {
+            if (svcType && s.kind !== svcType)
+                return false;
+            if ((svcFilter === "Aperti" && svcClosed(s)) ||
+                (svcFilter === "Storico" && !svcClosed(s)) ||
+                (svcFilter === "In scadenza" && !dueNow(s)) ||
+                (svcFilter === "In prestito" && s.state !== "In prestito"))
+                return false;
+            return (!svcQuery ||
+                norm([
+                    s.title,
+                    s.origin,
+                    s.h ? serviceName(group(s.h)) : "Parti comuni",
+                    ...s.events.flatMap((e) => [e.by, e.note, e.what]),
+                ].join(" ")).includes(norm(svcQuery)));
+        })
+            .sort((a, b) => Number(dueNow(b)) - Number(dueNow(a)) ||
+            (a.due || "9999").localeCompare(b.due || "9999") ||
+            b.events[b.events.length - 1].at.localeCompare(a.events[a.events.length - 1].at));
+        el("svcList").innerHTML =
+            (svcFilter === "In scadenza" ? "<p>Scaduti e in scadenza oggi</p>" : "") +
+                serviceList(list);
+        lucide.createIcons();
+    }
+    field("f-svcSearch").oninput = draw;
+    field("f-svcType").onchange = draw;
+    draw();
+}
+const svcOperator = () => input("svcBy", "Operatore · nome o sigla", data.operator || "");
+const svcNote = (label) => "<label>" +
+    label +
+    '<textarea id="svcNote" maxlength="1200" rows="3"></textarea></label>';
+function svcDetail(s) {
+    const key = s.kind === "Chiavi";
+    const ops = key
+        ? s.state === "In custodia"
+            ? ["lend", "return"]
+            : s.state === "In prestito"
+                ? ["back"]
+                : []
+        : svcClosed(s)
+            ? ["reopen"]
+            : ["update", "finish"];
+    info(s.kind + " · " + s.title, '<p class="svcOrigin">' +
+        icon(serviceIcon(s)) +
+        " " +
+        esc(s.state) +
+        " · " +
+        esc(s.origin) +
+        (s.due && !svcClosed(s) ? " · Entro " + esc(fmt(s.due)) : "") +
+        '</p><div class="svcActions">' +
+        ops
+            .map((op) => serviceBtn(op + "/" + s.id, svcLabels[op], op === "finish" ? "check" : key ? "key-round" : "pencil"))
+            .join("") +
+        (s.h ? serviceBtn("family/" + s.h, "Apri nucleo", "users") : "") +
+        "</div><h3>Movimenti</h3>" +
+        [...s.events]
+            .reverse()
+            .map((e) => '<div class="block svcLog"><b>' +
+            esc(e.what) +
+            "</b><small>" +
+            esc(when(e.at)) +
+            " · " +
+            esc(e.by) +
+            "</small><p>" +
+            esc(e.note) +
+            "</p></div>")
+            .join(""));
+}
+const svcLabels = {
+    lend: "Presta temporaneamente",
+    back: "Registra rientro",
+    return: "Restituisci definitivamente",
+    update: "Aggiorna",
+    finish: "Chiudi attività",
+    reopen: "Riapri",
+};
+async function serviceAction(command) {
+    const [op, id, h] = command.split("/");
+    if (op === "filter") {
+        svcFilter = ["Aperti", "In scadenza", "In prestito", "Storico", "Tutti"][+id];
+        svcType = svcQuery = "";
+        return servicePage();
+    }
+    if (op === "family")
+        return showHouse(id);
+    if (op === "new") {
+        const key = id === "0";
+        const groups = data.groups
+            .filter((g) => !g.closed)
+            .map((g) => [g.id, serviceName(g)])
+            .sort((a, b) => cmp(a[1], b[1]));
+        modal(serviceKinds[+id], (h
+            ? "<p>" + esc(serviceName(group(h))) + "</p>"
+            : select("svcHouse", "Nucleo", [
+                ["", key ? "Seleziona un nucleo" : "Parti comuni"],
+                ...groups,
+            ])) +
+            (key
+                ? "<p>Usa un codice neutro per il mazzo. Non indicare nascondigli o codici di accesso.</p>" +
+                    input("svcTitle", "Codice mazzo") +
+                    input("svcPerson", "Consegnato alla portineria da")
+                : input("svcTitle", "Oggetto") +
+                    svcNote("Dettagli e luogo") +
+                    input("svcDue", "Scadenza facoltativa", "", "date")) +
+            svcOperator(), "service", "Registra", "create/" + id + "/" + h);
+        if (!h) {
+            searchable("svcHouse");
+            const list = editor.querySelector(".destinations");
+            if (list) {
+                list.style.maxHeight = "136px";
+                const q = field("f-lookupDest");
+                if (!key) {
+                    const refresh = () => {
+                        if (!val("svcHouse"))
+                            el("choiceDest").textContent = q.value
+                                ? "Seleziona un nucleo o cancella la ricerca per le parti comuni."
+                                : "Parti comuni";
+                    };
+                    q.addEventListener("input", refresh);
+                    refresh();
+                }
+            }
+        }
+        return;
+    }
+    const d = copy(data), rows = (d.services ??= []);
+    const now = new Date().toISOString();
+    function required(k, label) {
+        const v = val(k);
+        if (!v || v.length > 150)
+            throw Error(label + " · inserisci da 1 a 150 caratteri.");
+        return v;
+    }
+    if (op === "create") {
+        const household = h || val("svcHouse");
+        const g = group(household), key = id === "0";
+        if (!household && el("f-lookupDest") && val("lookupDest"))
+            throw Error("Seleziona il nucleo trovato.");
+        if ((key || household) && (!g || g.closed))
+            throw Error("Seleziona un nucleo attivo.");
+        const title = required("svcTitle", "Oggetto o codice");
+        const by = required("svcBy", "Operatore");
+        const s = {
+            id: newId(),
+            h: household,
+            kind: serviceKinds[+id],
+            title,
+            origin: g ? serviceName(g) : "Parti comuni",
+            doors: g ? addresses(g.id).map((a) => a.u) : [],
+            due: key ? "" : val("svcDue"),
+            state: key ? "In custodia" : "Aperto",
+            events: [
+                {
+                    at: now,
+                    by,
+                    what: key ? "Presa in custodia" : "Apertura",
+                    note: key
+                        ? "Depositante · " + required("svcPerson", "Depositante")
+                        : field("svcNote").value.trim() +
+                            (val("svcDue") ? " · Scadenza " + fmt(val("svcDue")) : ""),
+                },
+            ],
+        };
+        rows.unshift(s);
+        if (tab === 7) {
+            svcFilter = "Aperti";
+            svcType = svcQuery = "";
+        }
+        await commit(d, "Registrazione salvata");
+        return svcDetail(s);
+    }
+    const s = rows.find((s) => s.id === id);
+    if (!s)
+        throw Error("Voce non trovata.");
+    if (op === "view")
+        return svcDetail(s);
+    const key = s.kind === "Chiavi", label = svcLabels[op];
+    if (op !== "save") {
+        modal(label, "<p>" +
+            esc(s.title) +
+            " · " +
+            esc(s.origin) +
+            "</p>" +
+            (key
+                ? input("svcPerson", op === "back" ? "Riconsegnato da" : "Ritirato da") +
+                    (op !== "back"
+                        ? '<label class="verifyMail"><input id="svcConfirm" type="checkbox"> Ho verificato identità e autorizzazione al ritiro</label>'
+                        : "")
+                : svcNote("Nota di aggiornamento")) +
+            (!["finish", "return", "back"].includes(op)
+                ? input("svcDue", key ? "Rientro previsto" : "Scadenza facoltativa", s.due, "date")
+                : "") +
+            svcOperator(), "service", "Conferma", "save/" + id + "/" + op);
+        return;
+    }
+    const allowed = {
+        "In custodia": ["lend", "return"],
+        "In prestito": ["back"],
+        Aperto: ["finish", "update"],
+        "In corso": ["finish", "update"],
+        Chiuso: ["reopen"],
+    };
+    if (!allowed[s.state]?.includes(h))
+        throw Error("Movimento non disponibile.");
+    const by = required("svcBy", "Operatore");
+    const note = key
+        ? required("svcPerson", "Nominativo")
+        : field("svcNote").value.trim();
+    if (key && h !== "back" && !field("svcConfirm").checked)
+        throw Error("Verifica identità e autorizzazione.");
+    const due = el("f-svcDue") ? val("svcDue") : "";
+    if (h === "lend" && (!due || due < today()))
+        throw Error("Indica una data di rientro da oggi in avanti.");
+    if (h === "update" && !note && due === s.due)
+        throw Error("Scrivi una nota o modifica la scadenza.");
+    s.state = {
+        lend: "In prestito",
+        back: "In custodia",
+        return: "Restituito",
+        update: "In corso",
+        finish: "Chiuso",
+        reopen: "Aperto",
+    }[h];
+    if (h !== "finish")
+        s.due = due;
+    s.events.push({
+        by,
+        at: now,
+        what: {
+            lend: "Prestito autorizzato",
+            return: "Restituzione definitiva",
+            back: "Rientro in portineria",
+            finish: "Chiusura",
+            update: "Aggiornamento",
+            reopen: "Riapertura",
+        }[h],
+        note: note + (due ? " · Scadenza " + fmt(due) : ""),
+    });
+    await commit(d, "Movimento salvato");
+    svcDetail(s);
 }
 const labels = {
     family: "Nucleo",
