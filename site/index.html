@@ -2862,7 +2862,7 @@ nav [data-a="tab"][data-id="2"],#restart{display:none!important}
 @media print{#demoBar{display:none}}
 </style></head>
 <body><main><aside id="demoBar"><span>Solo dati inventati · Prova locale</span><button type="button" id="resetDemo">↺ Ripristina dati di prova</button></aside>
-<header><b><i data-lucide="building-2"></i> Argo · Demo</b><span id="site"></span> <span id="mode">Archivio locale</span><button id="fullscreen" class="sub" type="button" hidden></button></header><div id="screenNotice" role="status"></div>
+<header><b><i data-lucide="building-2"></i> Argo · Demo</b><span id="site"></span> <span id="mode">Archivio locale</span><button type="button" class="plain" data-a="about" title="Informazioni e contatti" aria-label="Informazioni e contatti" style="padding:4px;min-width:32px;min-height:32px"><i data-lucide="info"></i></button><button id="fullscreen" class="sub" type="button" hidden></button></header><div id="screenNotice" role="status"></div>
 <nav hidden></nav><h1>Postazione locale</h1>
 <p role="status" id="status">Apertura archivio…</p>
 <div id="desk"></div><div id="settings"><section id="profile" hidden><h2>⌂　Profilo della portineria</h2>
@@ -3918,6 +3918,11 @@ const kinds = ["Residente", "Proprietario"];
 const options = (id) => select("u", "Interno", [["", "Scegli un interno"], ...liveUnits().map((u) => [u.id, loc(u)])], id);
 const makeRole = (p, u, kind = "Residente", from = today()) => ({ id: newId(), p, u, kind, from, to: "", rank: Date.now() });
 async function action(a, id) {
+    if (a === "about")
+        return info("ARGO · Contatti e sostegno", '<p><b>Claudio Passari</b> · Passari Labs</p>' +
+            '<p>Per domande o suggerimenti, scrivimi a <a href="mailto:passari.lab@gmail.com">passari.lab@gmail.com</a>.</p>' +
+            "<p>Puoi contattarmi anche se desideri sostenere il mio lavoro con un contributo volontario. Mi aiuterai a migliorare il programma e a sviluppare altri software.</p>" +
+            "<p>Non posso garantire una risposta o assistenza. Il contributo non dà diritto a servizi o vantaggi.</p>");
     if (a === "transit")
         return transitAction(id);
     if (a === "service")
