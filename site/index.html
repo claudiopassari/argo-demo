@@ -2860,7 +2860,7 @@ body[data-theme="1"],body.transiti[data-theme="1"]{--bg:#becad5;--paper:#e9eef2;
 body[data-theme="2"]{--bg:#293440;--paper:#394955;--ink:#fff;--muted:#cfdae5;--edge:#5a7182;--teal:#87ebd4;--pale:#184d4b;color-scheme:dark}
 body[data-theme="3"]{--bg:#0d1824;--paper:#192a3a;--edge:#3a4e61;--ink:#fafafa;--muted:#c0cfde;--teal:#87ebd4;--pale:#184d4b;color-scheme:dark}
 body main,body.transiti main,html:fullscreen body main{margin:0 0 0 var(--rail);max-width:none;padding:10px 2vw 36px;width:auto}
-body main nav:not([hidden]),body.transiti main nav:not([hidden]){position:fixed;inset:0 auto 0 0;z-index:18;background:#10283f;color:#c5d5e3;display:flex;flex-flow:column nowrap;width:var(--rail);padding:16px 10px;overflow:auto;align-items:stretch;justify-content:start;gap:4px;margin:0;box-sizing:border-box;border:none;border-radius:0}
+body main nav:not([hidden]),body.transiti main nav:not([hidden]){position:fixed;inset:0 auto 0 0;z-index:18;background:var(--argo-navy);color:#c5d5e3;display:flex;flex-flow:column nowrap;width:var(--rail);padding:16px 10px;overflow:auto;align-items:stretch;justify-content:start;gap:4px;margin:0;box-sizing:border-box;border:none;border-radius:0}
 body main nav button[data-a],body.transiti main nav button[data-a]{margin:0;flex:none;color:#cfdeed;background:transparent;border:0;text-align:left;justify-content:start;font:700 14px Manrope;min-height:39px;padding:8px;display:flex;gap:9px;overflow-wrap:anywhere;white-space:normal}
 body main nav button[data-a]:is(:hover,.navActive){background:#21435a;color:#89f4d0;box-shadow:inset 3px 0 #53daba}
 .lotBrand{font-size:23px;letter-spacing:2px;display:flex;align-items:center;gap:8px;color:white;padding:2px 6px 16px}
@@ -2942,52 +2942,28 @@ body[data-theme="1"] main .lotQuick button.sub{background:#314b63;color:#f7fdff;
 .officeLinks{margin:8px 0 14px}.officeRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 88px 42px;gap:6px;margin:6px 0}.officeRow>*{width:100%;min-width:0}.officeBox{border-radius:14px;border:1px solid var(--edge);background:var(--paper);color:var(--ink);padding:16px;margin:8px 0;min-width:0}.officeEstate{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px}.officeScroll{overflow:auto;max-height:58vh}.officeScroll table{min-width:610px;width:100%}.officeScroll td,.officeScroll th{padding:9px;text-align:left}.officeScroll th{position:sticky;top:0;background:var(--paper);z-index:1}.meter{font-weight:700;padding:5px 8px;min-width:95px;background:linear-gradient(to right,#20bd9d54 var(--pct),transparent var(--pct))}.meter.m1{background:linear-gradient(to right,#6c9ce766 var(--pct),transparent var(--pct))}#notice.officePrint{font:13pt/1.8 sans-serif;color:black;background:white;padding:10mm;overflow-wrap:anywhere}
 @media(max-width:850px){.officeRow{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--edge);border-radius:10px}}
 @media screen{
-.kGrid,.kStats,.kSheet{display:grid;gap:12px;min-width:0}
+.kGrid,.kSheet{display:grid;gap:12px;min-width:0}
 .kGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,305px),1fr))}
 .kGrid article{background:var(--paper);border:1px solid var(--edge);border-radius:14px;box-shadow:0 2px 6px #172f4410;min-width:0;overflow:hidden}
-body main .kRecord.plain{display:grid;grid-template-columns:72px minmax(0,1fr) 18px;text-align:left;width:100%;padding:16px 13px;border:0;border-radius:0;color:var(--ink);background:var(--paper);gap:10px}
-body main .kRecord.plain:hover{box-shadow:inset 0 0 0 2px var(--teal)}
-.kRecord>span{display:grid;gap:5px;overflow-wrap:anywhere}
-.kRecord strong{font-size:17px}
-.kRecord b{font-size:14px;color:var(--teal)}
 body main svg.keyArt{width:53px;height:60px;background:var(--bg);border-radius:11px;justify-self:center}
 body main svg.keyArt.ring{width:72px;height:76px}
-body main .kRecord.plain{min-height:112px}
-.kGrid article>.line{justify-content:space-between;margin:0;padding:0 13px 12px;gap:5px;overflow-wrap:anywhere}
-.kGrid article>.kFoot{border-top:1px solid var(--edge);padding:10px}
 .kFoot button{font-size:13px;padding:7px}
-.kStats{grid-template-columns:repeat(5,1fr);margin:14px 0}
-.kStats button{justify-content:space-between;gap:6px;min-width:0}
-.kStats b{font-size:21px;margin-left:auto}
-.kStats h3{grid-column:1/-1}
-.kMark{display:inline-flex;align-items:center;gap:6px;border-radius:7px;font-size:12px;padding:5px 8px;background:#dff5ee;color:#066654}
-.kMark.away{color:#874607;background:#ffecd1}
-.kMark.missing{color:#a03939;background:#ffeaea}
-.kMark svg{width:15px;height:15px}
 .kTools>label:first-child{flex:1 1 270px}.kTools>label{margin:0;min-width:0}.kTools>.line{margin:0}.kTools{align-items:flex-end}
 .kHeadline{justify-content:space-between}
 .kSheet{margin:12px 0;overflow-wrap:anywhere}
-.kSheet .officeBox{margin:0}
 .kSheet label{margin:0}.kSheet textarea{display:block;width:100%;font:inherit}
-.kSheet input[type=radio]{width:auto;margin-right:6px}
 .kSheet [hidden]{display:none!important}
 #kMatch{display:flex;flex-wrap:wrap;gap:4px;max-height:135px;overflow:auto}
-#kMatch button,#kSelected button{font-size:13px;padding:7px}
-#kSelected button{background:var(--pale);color:var(--teal)}
+#kMatch button,#kUnits button{font-size:13px;padding:7px}
 #kBody .officeScroll{max-height:65vh}
 #kBody table :is(th,td){white-space:nowrap}
 #kBody table button{font-size:13px;padding:6px}
-@media(min-width:1200px){.keyActions{justify-content:flex-end;margin-top:-45px}}
-@media(max-width:940px){.kStats{grid-template-columns:repeat(3,1fr);gap:6px}.kStats button{font-size:12px;padding:8px}.kStats b{font-size:16px}.kTools button,.keyActions button{padding:7px;font-size:12px}}
-@media(max-width:560px){.kStats{grid-template-columns:1fr 1fr}.kStats button:last-child{grid-column:1/-1}.kTools>label{flex:1 1 150px!important}.kTools .line,.keyActions{gap:4px}.kTools button,.keyActions button{padding:7px 5px}}
 }
-#kStats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kGrid{align-items:start}
 .kOne{border-top:1px solid var(--edge);padding:10px 14px;overflow-wrap:anywhere}
 .kOne .line{margin:4px 0;gap:7px;font-size:13px}
 .kOne .kFoot{justify-content:flex-end}
 .kOne>button{padding:4px;text-align:left}
-@media(max-width:560px){#kStats button{flex-wrap:wrap;justify-content:center;grid-column:auto}#kStats b{margin:auto}}
 .kNav,.kTools,.kHeadline,.kHeadline>.line{gap:6px;margin:9px 0}
 #kBody .kHeadline button,.kNav button,.kTools button{font-size:13px;padding:8px 11px}
 #kBody .kHeadline small{margin-left:auto}
@@ -3071,6 +3047,86 @@ body main .compactKeys header svg.ring{width:36px;height:40px}
 .kEvent{grid-template-columns:94px minmax(0,1fr);font-size:12px;gap:1px 5px}
 .kEvent span{grid-column:2}
 .kFilterPanel>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+}
+
+:root{--argo-navy:#10283f}
+@media screen{
+.kNav{display:flex;align-items:center;gap:4px;padding:5px 7px;background:var(--argo-navy);border-radius:11px}
+body main .kNav button[data-id]{background:transparent;color:#d4e4f2;border:0;border-radius:7px;min-height:37px;font-size:14px;box-shadow:none;padding:8px 13px}
+body main .kNav button[data-id]:not(.sub){background:#21435a;color:#a6f6df}
+body main .kNav button[data-id=new]{margin-left:auto;background:#98efd5;color:#10283f}
+body main .kNav button[data-id]:hover{filter:brightness(1.15)}
+.kNav button:focus-visible{outline:2px solid white;outline-offset:1px}
+#kBody .kHeadline,.kHeadline>.line{margin:5px 0}
+#kBody .kHeadline:not(:has(button)){display:none}
+#kBody .kDesktop th{background:var(--argo-navy);color:white;padding:5px 7px}
+body main #kBody .kDesktop th button{color:#f3f8ff;background:transparent;border:0}
+#kBody .kDesktop th svg{color:#a7c7da}
+#kBody .kDesktop th:last-child,#kBody .kDesktop td:last-child{position:sticky;right:0;border-left:1px solid var(--edge)}
+#kBody .kDesktop th:last-child{z-index:2}
+#kBody .kDesktop td:last-child{background:var(--paper)}
+#kBody .kDesktop td:last-child button+button{margin-left:4px}
+#kBody .kDesktop tbody tr:hover{background:var(--pale)}
+#kBody .kDesktop td:first-child button{font-weight:750;color:var(--teal);font-variant-numeric:tabular-nums}
+#kBody .kDesktop td:first-child{position:sticky;left:0;background:var(--paper)}
+#kBody .kDesktop th:first-child{left:0;z-index:2}
+#edit:has(.argoHeading){--gutter:20px;padding:var(--gutter);border:0;border-radius:15px;box-sizing:border-box}
+#edit:has(.kCard,.kSheet){--gutter:15px;width:min(570px,95vw);max-width:95vw;height:fit-content;max-height:93dvh}
+#edit .argoHeading{background:var(--argo-navy);color:white;padding:11px var(--gutter);margin:calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) var(--gutter);border:0}
+#edit .argoHeading h2{color:#fff;font-size:18px;font-weight:750}
+#edit .argoHeading h2 svg{color:#92edd2;width:22px;height:22px}
+body main #edit .argoHeading button.sub{background:transparent;color:white;border:1px solid #547089;padding:6px 9px;font-size:13px;border-radius:8px}
+body main #edit .argoHeading button.sub:hover{background:#21435a}
+#edit:has(.kCard){background:var(--bg);--gutter:12px}
+#edit .kCard{gap:9px}
+#edit .kCard section{padding:12px 14px;border-radius:10px;background:var(--paper)}
+#edit .kCard .kIdentity strong{font-size:19px}
+#edit .kIdentity .kTop{border-bottom:1px solid var(--edge);padding-bottom:9px}
+.kFacts{margin-top:11px;gap:12px 16px}
+.kFacts small{font-weight:650;font-size:12px;margin-bottom:1px}
+.kFacts>div{line-height:1.35;align-items:center}
+.kFacts>div svg{width:18px;height:18px}
+#edit .kFacts button{min-width:105px}
+#edit .kCard .kCommands{border:0;padding:0;background:transparent}
+#edit .kOps{margin:0;gap:6px}
+#edit .kOps button{flex:1 0 auto;min-height:36px}
+body main #edit .kOps button[data-id^="lend/"]{background:var(--teal);color:white;border-color:transparent}
+#edit .kCard .kRecent h3{font-size:15px}
+#edit .kRecent .kTop{margin-bottom:6px}
+#edit .kRecent .kTop button{border:0;color:var(--teal);background:transparent}
+.kEvent{grid-template-columns:110px 1fr 1.15fr;padding:8px 0;font-size:13px;align-items:baseline}
+.kEvent time{font-size:12px;font-variant-numeric:tabular-nums}
+.kEvent:last-child{padding-bottom:0}
+.kPermanent{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11px;opacity:.85}
+.kPermanent b{flex:none}
+.kSheet.kActionsList{gap:5px}
+#edit .kActionsList button{justify-content:flex-start;padding:10px}
+#edit .kActionsList button:is([data-id^="lost/"],[data-id^="destroy/"]){color:#a12c2b;background:#fff2ef}
+#edit .kSheet{gap:10px}
+#edit .kSheet input,#edit .kSheet select{margin:4px 0 0}
+#edit .kSheet>small{font-size:12px}
+#edit .kSheet #kMatch button,#edit .kSheet #kUnits button{padding:7px}
+@media(max-width:600px){
+#edit:has(.argoHeading){--gutter:11px}
+#edit:has(.kCard){--gutter:9px}
+#edit .argoHeading{padding:10px 12px}
+#edit .argoHeading h2{font-size:16px}
+#edit .kCard section{padding:10px}
+#edit .kCard .kIdentity strong{font-size:17px}
+#edit .kCard .kOps button{font-size:13px;min-height:38px}
+.kNav{display:grid;grid-template-columns:1fr 1fr;padding:5px;gap:4px}
+body main .kNav button[data-id]{font-size:13px;padding:6px}
+body main .kNav button[data-id=new]{grid-column:1/-1;margin:0}
+body main .kNav button[data-id] svg{display:inline-block}
+.kFacts{gap:10px 6px}
+.kFacts>div{gap:5px;font-size:13px}
+#edit .kRecent .kTop{gap:2px}
+#edit .kCard .kRecent h3{font-size:14px}
+.kEvent{grid-template-columns:96px 1fr;font-size:12px}
+.kEvent span{grid-column:2}
+.kPermanent{flex-wrap:wrap;font-size:10px}
+.kMobile .kRow{border-left:3px solid var(--argo-navy)}
 }
 }
 </style>
@@ -3363,9 +3419,9 @@ function argoFixture() {
 }
 
 async function initializePreview() {
-  document.getElementById("mode").textContent = "Prova · 0.20.0";
+  document.getElementById("mode").textContent = "Prova · 0.21.0";
   document.getElementById("note").textContent =
-    "Archivio locale · 0.20.0. Le copie locali si perdono se cancelli i dati del browser.";
+    "Archivio locale · 0.21.0. Le copie locali si perdono se cancelli i dati del browser.";
 
   const uid = newId;
   const db = await new Promise((ok, fail) => {
@@ -4172,7 +4228,7 @@ async function action(a, id) {
         }
     }
     if (a === "about")
-        return info("ARGO · Contatti e sostegno", '<p>ARGO 0.20.0 · Il nome ricorda Argo Panopte, il custode dai cento occhi.</p><p><b>Claudio Passari</b> · Passari Lab</p>' +
+        return info("ARGO · Contatti e sostegno", '<p>ARGO 0.21.0 · Il nome ricorda Argo Panopte, il custode dai cento occhi.</p><p><b>Claudio Passari</b> · Passari Lab</p>' +
             '<p>Per domande o suggerimenti, scrivimi a <a href="mailto:passari.lab@gmail.com">passari.lab@gmail.com</a>.</p>' +
             "<p>Puoi contattarmi anche se desideri sostenere il mio lavoro con un contributo volontario. Mi aiuterai a migliorare il programma e a sviluppare altri software.</p>" +
             "<p>Non posso garantire una risposta o assistenza. Il contributo non dà diritto a servizi o vantaggi.</p>");
@@ -10692,9 +10748,6 @@ const keyLinked = (s, h) => s.h === h || s.refs.some((x) => x.ref === "g:" + h);
 const keyList = (d = data) => d.services || [];
 const keyGet = (id, d = data) => keyList(d).find((s) => s.id === id);
 const keyParts = (s, d = data) => s.ring ? keyList(d).filter((t) => t.parent === s.id && !svcClosed(t)) : [s];
-const keyRoot = (s, d = data) => s.parent ? keyGet(s.parent, d) : s;
-const keyBlocked = (s, d = data) => s.ring && s.state === kHere && keyParts(s, d).some((t) => t.state !== kHere);
-const keyState = (s, d = data) => keyBlocked(s, d) ? "Mazzo incompleto" : s.state;
 const keyLog = (s, what, note = "") => s.events.push({
     owner: s.origin,
     code: s.title,
@@ -10950,15 +11003,19 @@ function keyMark(s) {
     return ('<span class="kStatus ' +
         tone +
         '"><i aria-hidden="true"></i>' +
-        esc(old && !lost ? "Archiviata · " + s.state : s.state) +
+        esc(old && !lost && s.state !== "Archiviata"
+            ? "Archiviata · " + s.state
+            : s.state) +
         "</span>");
 }
 function keyDoc(s) {
     const peers = kPeers(s), docs = lot(data).documents || {};
-    const ref = peers.find((x) => docs["s:" + x.id]?.files?.at(-1)?.scope === keyScope(s, data)) ||
+    const ref = peers.find((x) => docs["s:" + x.id]?.files?.length &&
+        docs["s:" + x.id].files.at(-1)?.scope === keyScope(s, data)) ||
         peers.find((x) => docs["s:" + x.id]) ||
         peers[0];
-    const signed = docs["s:" + ref.id]?.files?.at(-1)?.scope === keyScope(s, data);
+    const signed = !!docs["s:" + ref.id]?.files?.length &&
+        docs["s:" + ref.id].files.at(-1)?.scope === keyScope(s, data);
     return ob("doc/s:" + ref.id, signed ? "file-check" : "file-text", "Modulo", signed ? "sub kSigned" : "plain");
 }
 function keyArt(ring) {
@@ -10983,29 +11040,23 @@ function keyArt(ring) {
             .join("") +
         "</svg>");
 }
-let keyFilter = "", keyTerm = "", keyZone = "", keyTable = true, keySort = 0, keyDir = 1, keyPast = false;
+let keyTerm = "", keyTable = true, keySort = 0, keyDir = 1, keyPast = false;
 const keyStamp = (s) => s.title + " · " + s.name;
 function keyDo(s) {
-    if (svcClosed(s))
-        return kb("view/" + s.id, "Storico", "history");
-    if (keyBlocked(s))
-        return kb("view/" + s.id, "Verifica", "list");
     const [act, label, ic] = s.state === kOut
         ? ["return", "Rientro", "undo-2"]
-        : s.state === kLost
-            ? ["found", "Ritrovata", "map-pin-check"]
-            : ["lend", "Presta", "hand"];
+        : ["lend", "Presta", "hand"];
     return kb(act + "/" + s.id, label, ic, s.state === kHere ? "sub" : "");
 }
 function familyServices(g) {
-    const entries = keyList().filter((s) => !s.parent && keyLinked(s, g.id));
+    const entries = keyList().filter((s) => !s.ring && keyLinked(s, g.id));
     return ("<section class=officeBox><div class=line><h3>" +
         icon("key-round") +
         " Chiavi</h3>" +
-        (!g.closed ? kb("new/" + g.id, "Registra chiavi", "plus") : "") +
+        (!g.closed ? kb("new/" + g.id, "Nuova chiave", "plus") : "") +
         "</div>" +
         entries
-            .map((s) => kb("view/" + s.id, esc(keyStamp(s) + " · " + keyState(s)), "key-round"))
+            .map((s) => kb("view/" + s.id, esc(keyStamp(s)) + " " + keyMark(s), "key-round"))
             .join("") +
         "</section>");
 }
@@ -11013,7 +11064,7 @@ let kLoans = false, kGrouped = true, kLoanStatus = "";
 let kAll = false, kPage = 0, kFocus = "", kTimeline = false, kFilters = {};
 function kReset() {
     kPage = 0;
-    kFocus = keyTerm = keyFilter = kLoanStatus = "";
+    kFocus = keyTerm = kLoanStatus = "";
     kFilters = {};
     kTimeline = false;
     kAll = keyPast = false;
@@ -11027,12 +11078,10 @@ function servicePage() {
     const f = (id, label, type = "search") => input("kf" + id, label, kFilters[id] || "", type);
     const current = keyGet(kFocus);
     el("desk").innerHTML =
-        '<div class="line keyActions">' +
-            kb("inventory", "Inventario", "clipboard-check") +
-            kb("new", "Nuova chiave", "plus", "") +
-            '</div><div class="line kNav">' +
+        '<div class="kNav">' +
             mode("active", "Elenco chiavi", "key-round", !kLoans) +
             mode("ledger", "Registro prestiti", "history", kLoans) +
+            kb("new", "Nuova chiave", "plus", "") +
             "</div>" +
             (current
                 ? '<div class="line keyScope"><b>' +
@@ -11230,7 +11279,7 @@ function keyDraw() {
         })
             .filter((r) => fits(r.s, r.values));
     }
-    const more = (s) => kb("more/" + s.id, "Altro", "ellipsis", "plain");
+    const more = (s) => kb("more/" + s.id, "Azioni", "ellipsis", "plain");
     const action = (s) => svcClosed(s)
         ? s.state.startsWith("Smarri")
             ? kb("found/" + s.id, "Ritrovata", "undo-2")
@@ -11245,12 +11294,12 @@ function keyDraw() {
                     .length, ["key-round", "archive", "layers"][j], j === (kAll ? 2 : keyPast ? 1 : 0) ? "" : "sub"))
                 .join("")
             : "") +
-        "</div><small>" +
-        rows.length +
-        " " +
-        (kLoans ? "prestiti" : kTimeline ? "movimenti" : "chiavi") +
-        "</small>" +
-        kb("reset", "Azzera filtri", "rotate-ccw", "plain") +
+        "</div>" +
+        (keyTerm ||
+            Object.values(kFilters).some(Boolean) ||
+            (kLoanStatus && kLoanStatus !== "Tutti")
+            ? kb("reset", "Azzera filtri", "rotate-ccw", "plain")
+            : "") +
         "</div>";
     let body = "";
     if (kTimeline || kLoans || keyTable) {
@@ -11331,7 +11380,9 @@ function keyDraw() {
                     (kTimeline
                         ? ""
                         : "<footer>" +
-                            kb("view/" + r.s.id, "Scheda", "key-round") +
+                            (kLoans || !svcClosed(r.s) || r.s.state.startsWith("Smarri")
+                                ? kb("view/" + r.s.id, "Scheda", "key-round")
+                                : "") +
                             (!kLoans
                                 ? keyDoc(r.s) + action(r.s)
                                 : r.status === "Aperti"
@@ -11370,7 +11421,12 @@ function keyDraw() {
                         "<strong>" +
                         esc(kOwner(s)) +
                         "</strong>" +
-                        (ring ? "<small>" + items.length + " chiavi</small>" : "") +
+                        (ring
+                            ? "<small>" +
+                                items.length +
+                                (items.length === 1 ? " chiave" : " chiavi") +
+                                "</small>"
+                            : "") +
                         "</header>" +
                         items
                             .map((t) => '<section class=kOne data-kk="' +
@@ -11416,13 +11472,6 @@ function keyDraw() {
     };
     lucide.createIcons();
 }
-const kCheck = (id, label, yes = false) => '<label class=verifyMail><input type=checkbox id="' +
-    id +
-    '" ' +
-    (yes ? "checked" : "") +
-    ">" +
-    esc(label) +
-    "</label>";
 const kTime = (s) => [s.due, s.shift]
     .filter(Boolean)
     .map((t) => when(t))
@@ -11448,7 +11497,7 @@ function keyView(s) {
         "</small>" +
         esc(v || "—") +
         "</span></div>";
-    info("Scheda chiave · " + s.title, "<div class=kCard><section><div class=kTop><strong>" +
+    info("Scheda chiave · " + s.title, "<div class=kCard><section class=kIdentity><div class=kTop><strong>" +
         esc(s.name) +
         "</strong>" +
         keyMark(s) +
@@ -11460,13 +11509,17 @@ function keyView(s) {
         "</div>" +
         (s.needsOwner ? "<b>Verifica il titolare</b>" : "") +
         esc(s.description) +
-        (related.length || s.legacyRefs?.length || s.legacyRing
+        (related.length ||
+            s.needsOwner ||
+            (s.legacyRing && lot(data).documents?.["s:" + s.legacyRing])
             ? "<details><summary>Provenienza e riferimenti</summary>" +
                 related
                     .map((t) => kb("view/" + t.id, esc(keyStamp(t)), "link"))
                     .join("") +
-                esc(s.legacyRefs?.map((r) => r.title).join(" · ")) +
-                (s.legacyRing
+                (s.needsOwner
+                    ? esc(s.legacyRefs?.map((r) => r.title).join(" · "))
+                    : "") +
+                (s.legacyRing && lot(data).documents?.["s:" + s.legacyRing]
                     ? ob("doc/s:" + s.legacyRing, "file-text", "Modulo precedente", "plain")
                     : "") +
                 "</details>"
@@ -11480,7 +11533,7 @@ function keyView(s) {
                 (s.due ? "<br>Promemoria · " + esc(kTime(s)) : "") +
                 "</section>"
             : "") +
-        "<section><h3>Operazioni</h3><div class=kOps>" +
+        "<section class=kCommands><div class=kOps>" +
         (old
             ? s.state.startsWith("Smarri")
                 ? link("found", "Ritrovata", "undo-2")
@@ -11490,30 +11543,35 @@ function keyView(s) {
                     ? link("edit", "Modifica", "pencil") +
                         link("copy", "Duplica", "copy")
                     : "") +
-                link("more", "Altre", "ellipsis")) +
+                link("more", "Altre azioni", "ellipsis")) +
         link("keyloans", "Prestiti", "history") +
         "</div></section>" +
         lotLinked("s:" + s.id, true) +
-        "<section><div class=kTop><h3>Ultimi movimenti</h3>" +
+        "<section class=kRecent><div class=kTop><h3>Ultimi movimenti</h3>" +
         link("timeline", "Storico completo", "arrow-right") +
         "</div>" +
         recent +
-        "</section><div class=kPermanent>ID permanente · " +
+        "</section><div class=kPermanent><b>ID permanente</b> " +
         esc(s.id) +
         "</div></div>");
 }
-function keyMore(s) {
+function keyMore(s, fromCard = false) {
+    if (svcClosed(s))
+        return keyView(s);
     const cmd = (op, label, ic) => kb(op + "/" + s.id, label, ic);
-    info("Azioni · " + s.title, "<div class=kSheet>" +
-        cmd("view", "Scheda e storico", "history") +
+    info("Azioni chiave · " + s.title, '<div class="kSheet kActionsList"><strong>' +
+        esc(s.name) +
+        "</strong>" +
+        cmd("view", fromCard ? "Torna alla scheda" : "Scheda chiave", "key-round") +
         (s.state === kHere
-            ? cmd("edit", "Modifica", "pencil") +
-                cmd("copy", "Duplica", "copy") +
+            ? (!fromCard
+                ? cmd("edit", "Modifica", "pencil") + cmd("copy", "Duplica", "copy")
+                : "") +
                 cmd("replace", "Sostituisci", "refresh-cw") +
-                cmd("release", "Restituisci definitivamente", "undo-2") +
+                cmd("release", "Restituisci al titolare", "undo-2") +
                 cmd("destroy", "Registra distruzione", "trash-2")
             : "") +
-        (!svcClosed(s) ? cmd("lost", "Registra smarrimento", "search-x") : "") +
+        cmd("lost", "Registra smarrimento", "search-x") +
         "</div>");
 }
 let kOwnerRef = "", kApartment = "";
@@ -11530,13 +11588,13 @@ function keyForm(s, h = "") {
     ];
     kOwnerRef = s?.refs[0]?.ref || (h ? "g:" + h : "");
     kApartment = s?.unit || "";
-    modal(s ? "Modifica · " + s.title : "Nuova chiave", "<section class=kSheet>" +
-        input("assoc", "Titolare · facoltativo", "", "search") +
+    modal(s ? "Modifica chiave · " + s.title : "Nuova chiave", "<section class=kSheet>" +
+        input("assoc", "Titolare", "", "search") +
         "<div id=kMatch></div>" +
-        input("svcTitle", "Nome chiave * · cosa apre", s?.name) +
-        input("unitQuery", "Unità abitativa · facoltativa", "", "search") +
+        input("svcTitle", "Nome chiave *", s?.name).replace("<input", '<input required placeholder="Che cosa apre?"') +
+        input("unitQuery", "Unità abitativa", "", "search") +
         "<div id=kUnits></div>" +
-        input("keyLoc", "Ubicazione · facoltativa", s?.location) +
+        input("keyLoc", "Ubicazione", s?.location).replace("<input", '<input placeholder="Es. gancio 15"') +
         "</section>", "service", "Salva", "save/" + (s?.id || ""));
     function picker(id, box, list, initial, change) {
         const f = field("f-" + id), node = el(box);
@@ -11591,7 +11649,7 @@ function keyMovement(s, out) {
     const stamp = new Date(+now - now.getTimezoneOffset() * 60000)
         .toISOString()
         .slice(0, 16);
-    modal((out ? "Presta" : "Rientro") + " · " + s.title, "<section class=kSheet><b>" +
+    modal((out ? "Prestito chiave" : "Rientro chiave") + " · " + s.title, "<section class=kSheet><b>" +
         esc(s.name + " · " + kOwner(s)) +
         "</b>" +
         input("recipient", out ? "Consegnata a" : "Restituita da", out ? "" : s.who).replace("<input", "<input list=kPeople") +
@@ -11625,7 +11683,7 @@ function keyMovement(s, out) {
         field("f-delay").onchange = () => (el("kCustom").hidden = val("delay") !== "custom");
 }
 function keyReminder() {
-    for (const s of keyList().filter((t) => t.state === kOut && (!t.parent || keyRoot(t).state !== kOut))) {
+    for (const s of keyList().filter((t) => t.state === kOut && !t.ring)) {
         for (const at of [s.due, s.shift]) {
             const token = s.id + at;
             if (at && Date.parse(at) <= Date.now() && !lotNotified.has(token)) {
@@ -11638,20 +11696,6 @@ function keyReminder() {
     }
     return false;
 }
-function keyInventory() {
-    const list = keyList()
-        .filter((t) => t.state === kHere && !t.ring)
-        .sort((a, b) => a.location.localeCompare(b.location, "it", { numeric: true }));
-    modal("Inventario fisico", "<section class=kSheet><small>Spunta le singole chiavi presenti. Le altre risulteranno da verificare.</small>" +
-        list
-            .map((s) => kCheck("inv" + s.id, s.location +
-            " · " +
-            keyStamp(s) +
-            (s.parent ? " · " + keyRoot(s).title : "")))
-            .join("") +
-        input("invNote", "Osservazioni") +
-        "</section>", "service", "Registra verifica", "count");
-}
 const keyEnds = {
     release: "Restituita",
     destroy: "Distrutta",
@@ -11662,21 +11706,21 @@ async function serviceAction(command) {
     if (op === "view")
         return keyView(x);
     if (op === "more")
-        return keyMore(x);
+        return keyMore(x, !!editor.querySelector(".kCard") && editor.open);
     if (op === "new")
         return keyForm(undefined, id);
     if (op === "edit")
         return keyForm(x);
-    if (op === "inventory")
-        return keyInventory();
     if (op === "lend" || op === "return")
         return keyMovement(x, op === "lend");
     if (op === "copy" || op === "replace" || keyEnds[op]) {
-        const label = op === "copy"
-            ? "Duplica"
-            : op === "replace"
-                ? "Sostituisci"
-                : "Archivia come " + keyEnds[op].toLowerCase();
+        const label = {
+            copy: "Duplica chiave",
+            replace: "Sostituisci chiave",
+            release: "Restituzione definitiva",
+            destroy: "Registra distruzione",
+            lost: "Registra smarrimento",
+        }[op];
         return modal(label + " · " + x.title, "<section class=kSheet><b>" +
             esc(x.name + " · " + kOwner(x)) +
             "</b>" +
@@ -11749,29 +11793,11 @@ async function serviceAction(command) {
             throw Error("Indica " + label + ".");
         return v;
     };
-    const check = (key) => {
-        if (!field(key)?.checked)
-            throw Error("Conferma la verifica richiesta.");
-    };
     const finish = async (t, event, note) => {
         keyLog(t, event, note);
         await commit(d, event + " · " + t.title + " · " + t.id);
         keyView(keyGet(t.id));
     };
-    if (op === "count") {
-        const list = keyList(d).filter((t) => t.state === kHere && !t.ring);
-        const missing = list.filter((t) => !field("inv" + t.id).checked);
-        const text = missing.length +
-            " da verificare su " +
-            list.length +
-            " · " +
-            missing.map((t) => t.title).join(", ");
-        if (!confirm(text + "\nConfermare l’inventario?"))
-            return;
-        for (const t of list)
-            keyLog(t, "Inventario", missing.includes(t) ? "Da verificare" : "Presente");
-        return commit(d, "Inventario · " + text + " " + val("invNote"));
-    }
     if (op === "save") {
         if (id && s?.state !== kHere)
             throw Error("Chiave non disponibile.");
@@ -11835,7 +11861,6 @@ async function serviceAction(command) {
             return finish(s, "Scheda aggiornata", changes.join(" · "));
         }
         kReset();
-        keyTerm = keyFilter = keyZone = "";
         return finish(keyCreate(d, fields), "Presa in custodia", origin);
     }
     if (op === "found" && s?.state.startsWith("Smarri")) {
@@ -11847,7 +11872,6 @@ async function serviceAction(command) {
         s.oldScope = undefined;
         s.who = s.loan = s.lentAt = s.due = s.shift = "";
         kReset();
-        keyTerm = keyFilter = "";
         return finish(s, "Ritrovata", before + " → " + s.title);
     }
     if (!s || svcClosed(s))
@@ -11868,7 +11892,7 @@ async function serviceAction(command) {
         ].includes(e.what));
         if (prior &&
             Math.floor(Date.parse(prior.at) / 60000) > Math.floor(+at / 60000))
-            throw Error("Data precedente al movimento precedente.");
+            throw Error("La data deve seguire l’ultimo movimento registrato.");
         let due = "";
         if (out && val("delay")) {
             const delay = val("delay"), alertAt = delay === "custom"
@@ -14087,7 +14111,7 @@ function rightsText(s) {
 }
 function docPanel(x) {
     const f = lot(data).documents?.[x.ref] || { files: [] };
-    info(x.ref.startsWith("s:") ? "Modulo di custodia · " + x.title : "Delega · " + x.title, "<section class=officeBox><b>" +
+    info(x.ref.startsWith("s:") ? "Modulo di custodia · " + x.source.title : "Delega · " + x.title, "<section class=officeBox><b>" +
         esc(x.owner) +
         "</b> · " +
         esc(x.state) +
@@ -14263,19 +14287,23 @@ async function officeAction(id) {
             (key ? lotLinked("t:" + key) : ""), "office", "Salva", "saveShop/" + key);
         return unitSearch();
     }
-    if (["documents", "loans", "expiring"].includes(op)) {
-        const records = docs(data).filter((x) => op === "loans"
-            ? x.state === "In prestito"
-            : op === "expiring"
-                ? x.state === "Registrata" &&
-                    x.source.until &&
-                    Date.parse(x.source.until) - Date.parse(today()) <= 30 * 86400000
-                : true);
-        info(op === "loans"
-            ? "Chiavi in prestito"
-            : op === "expiring"
-                ? "Deleghe in scadenza"
-                : "Documenti · chiavi e deleghe", input("docQ", "Cerca codice, nominativo, stato o tipo") +
+    if (op === "loans") {
+        editor.close();
+        kReset();
+        kLoans = true;
+        kLoanStatus = "Aperti";
+        keySort = 3;
+        keyDir = -1;
+        return switchTab(7);
+    }
+    if (["documents", "expiring"].includes(op)) {
+        const records = docs(data).filter((x) => op === "expiring" ? x.state === "Registrata" &&
+            x.source.until &&
+            Date.parse(x.source.until) - Date.parse(today()) <= 30 * 86400000
+            : true);
+        info(op === "expiring"
+            ? "Deleghe in scadenza"
+            : "Documenti · chiavi e deleghe", input("docQ", "Cerca codice, nominativo, stato o tipo") +
             "<div id=docRows></div>");
         const draw = () => {
             el("docRows").innerHTML =
@@ -14289,7 +14317,7 @@ async function officeAction(id) {
                     (lot(data).documents?.[x.ref]?.files.length || 0) +
                     " scansioni " +
                     (x.ref.startsWith("s:")
-                        ? serviceBtn("view/" + x.source.id, "Movimenti", "key-round")
+                        ? serviceBtn("view/" + x.source.id, "Scheda chiave", "key-round")
                         : la("go/" + x.ref, "user", "Persona")) +
                     "</div>")
                     .join("") ||
