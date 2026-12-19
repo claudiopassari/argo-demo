@@ -2,7 +2,7 @@ name: Pubblica Argo Demo
 on:
   push:
     branches: [main]
-    paths: ['site/index.html', '.github/workflows/pages.yml']
+    paths: ['site/index.html', 'site/prova/index.html', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,11 @@ jobs:
           if grep -Eq 'PortineriaWeb1|sourceMappingURL=data:|gh[pousr]_[A-Za-z0-9]{30}' site/index.html; then exit 1; fi
           mkdir public
           cp site/index.html public/index.html
+          # Nuovo ARGO, blocco 0: pagina di prova autosufficiente, senza connessioni di rete.
+          test -s site/prova/index.html
+          grep -q "connect-src 'none'" site/prova/index.html
+          mkdir public/prova
+          cp site/prova/index.html public/prova/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
