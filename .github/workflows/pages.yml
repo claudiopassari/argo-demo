@@ -2,7 +2,7 @@ name: Pubblica Argo Demo
 on:
   push:
     branches: [main]
-    paths: ['site/index.html', 'site/argo/index.html', '.github/workflows/pages.yml']
+    paths: ['site/index.html', 'site/argo/index.html', 'site/mockup/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +30,9 @@ jobs:
           grep -q "connect-src 'none'" site/argo/index.html
           mkdir public/argo
           cp site/argo/index.html public/argo/index.html
+          # Mockup grafici statici, solo dati inventati.
+          mkdir public/mockup
+          cp site/mockup/*.html public/mockup/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
