@@ -17,7 +17,7 @@
   --bordo: #c3cbd2; --riga: #e6eaed; --azione: #0a6a94;
   --programma: #0f1a22; --nucleo: #1f4e9c; --nucleo-chiaro: #e8eef8;
   --pacco: #d0661a; --racc: #b3261e; --facciata: #d9e0e6; --suolo: #8d99a3;
-  --largo: 100px; --alto: 40px;
+  --largo: 122px; --alto: 46px;
 }
 * { box-sizing: border-box; }
 body {
@@ -59,8 +59,19 @@ button, input { font: inherit; }
 
 /* Prospetto: gli edifici stanno su una linea di terra comune */
 .prospetto {
-  display: flex; flex-wrap: wrap; align-items: flex-end;
-  gap: 34px 28px; padding: 8px 24px 40px;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  align-items: flex-end; gap: 10px 56px; padding: 4px 24px 40px;
+}
+/* Un gruppo per indirizzo: edifici centrati, allineati in basso */
+.civico { margin: 0 0 30px; }
+.civico > h2 {
+  margin: 0 0 10px; text-align: center; font-size: 18px; font-weight: 600;
+  color: var(--tenue); border-bottom: 1px solid var(--bordo);
+  padding-bottom: 4px;
+}
+.civico > div {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  align-items: flex-end; gap: 30px 28px;
 }
 .edificio {
   display: flex; flex-direction: column;
@@ -80,6 +91,7 @@ button, input { font: inherit; }
 .ali {
   display: flex; align-items: flex-end; gap: 8px;
   padding: 10px 10px 0; background: var(--facciata);
+  border: 3px solid var(--programma); border-top: 0; border-bottom: 0;
 }
 .ala {
   background: var(--pannello); border-radius: 5px 5px 0 0;
@@ -114,7 +126,8 @@ button, input { font: inherit; }
 }
 .casa.libera { border: 1.5px dashed #c6ced5; }
 .casa.abitata {
-  display: flex; align-items: center; gap: 6px; padding: 3px 6px 3px 8px;
+  display: flex; flex-direction: column; justify-content: center;
+  align-items: flex-start; gap: 2px; padding: 2px 5px 2px 7px;
   background: var(--nucleo-chiaro); border: 1px solid #b9c9e6;
   border-left: 4px solid var(--nucleo); color: var(--nucleo);
   font-weight: 700; font-size: 14.5px; line-height: 1.1; cursor: pointer;
@@ -125,12 +138,18 @@ button, input { font: inherit; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.contatori {
-  position: absolute; top: -7px; right: -5px; display: flex; gap: 2px;
-}
+.casa.abitata .nome:only-child { -webkit-line-clamp: 2; }
+.casa.abitata:has(.contatori) .nome { -webkit-line-clamp: 1; }
+.contatori { display: flex; gap: 3px; }
 .contatori i {
-  font-style: normal; font-size: 11.5px; font-weight: 700; color: #fff;
-  padding: 0 4px; border-radius: 8px; line-height: 15px;
+  font-style: normal; font-size: 12px; font-weight: 700; color: #fff;
+  padding: 0 5px; border-radius: 8px; line-height: 16px; cursor: pointer;
+}
+.contatori i:hover { outline: 2px solid var(--testo); }
+.avviso {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: var(--programma); color: #fff; padding: 8px 14px;
+  border-radius: 4px; display: none;
 }
 .contatori .p { background: var(--pacco); }
 .contatori .r { background: var(--racc); }
@@ -147,7 +166,7 @@ button, input { font: inherit; }
 </head>
 <body>
 <nav class="programma"><strong>ARGO</strong><span class="su">Anagrafica</span><span>Struttura</span><span>Trasferimenti</span></nav>
-<p class="nota-mockup">Mockup O (D229) · vista «Per edificio». Prova: lo slider dello zoom, «Filtra…» (es. «galli»), il passaggio del mouse su un appartamento. Dati inventati.</p>
+<p class="nota-mockup">Mockup O, seconda versione (D229) · vista «Per edificio». Prova: il tocco sul nome e sui contatori, lo slider dello zoom, «Filtra…» (es. «galli»), il passaggio del mouse su un appartamento. Dati inventati.</p>
 <div class="comandi">
   <div class="viste"><button>Nuclei</button><button>Persone</button><button>Appartamenti</button><button aria-pressed="true">Per edificio</button><button>Ditte</button></div>
   <input type="search" id="filtro" placeholder="Filtra…">
@@ -155,6 +174,7 @@ button, input { font: inherit; }
 </div>
 <main class="prospetto" id="prospetto"></main>
 <div class="tip" id="tip"></div>
+<div class="avviso" id="avviso"></div>
 <script>
 const NOMI = ["Bruno","Colombo","D'Amico","De Santis Riva","Ferri Moretti",
   "Fontana","Galli Conti","Marchetti","Ricci Greco","Russo Esposito","Villa",
@@ -177,7 +197,7 @@ const sigla = (i) => i === 0 ? "PT" : String(i);
 function casa(edificio, ala, piano) {
   const n = interno++;
   const abitata = (n * 37) % 5 < 2;
-  const b = document.createElement(abitata ? "button" : "div");
+  const b = document.createElement("div");
   b.className = "casa " + (abitata ? "abitata" : "libera");
   const testo = abitata ? nome() : "";
   b.dataset.cerca = `${edificio} ${ala} ${testo} ${n}`.toLowerCase();
@@ -185,15 +205,25 @@ function casa(edificio, ala, piano) {
     (abitata ? ` · cit. ${n}` : " · libero");
   if (abitata) {
     b.innerHTML = `<span class="nome">${testo}</span>`;
+    b.tabIndex = 0; b.setAttribute("role", "button");
     const p = (n * 13) % 7, r = (n * 11) % 9;
     if (p > 4 || r === 0) {
       const c = document.createElement("span"); c.className = "contatori";
-      if (p > 4) c.innerHTML += `<i class="p" title="pacchi">P ${p - 4}</i>`;
-      if (r === 0) c.innerHTML += `<i class="r" title="raccomandate">R 1</i>`;
+      if (p > 4) c.innerHTML += `<i class="p" data-va="Deposito, pacchi di ${testo}">P ${p - 4}</i>`;
+      if (r === 0) c.innerHTML += `<i class="r" data-va="Deposito, raccomandate di ${testo}">R 1</i>`;
       b.append(c);
     }
   }
   return b;
+}
+function gruppo(main, via) {
+  let g = [...main.children].find((x) => x.dataset.via === via);
+  if (!g) {
+    g = document.createElement("section"); g.className = "civico";
+    g.dataset.via = via; g.innerHTML = `<h2>${via}</h2><div></div>`;
+    main.append(g);
+  }
+  return g.lastElementChild;
 }
 function disegna() {
   const main = document.getElementById("prospetto");
@@ -214,12 +244,12 @@ function disegna() {
       }
       corpo.append(ala);
     }
-    ed.innerHTML = `<header title="Tocca per i comandi"><h3>${nomeE}</h3><span>${via}</span></header>`;
+    ed.innerHTML = `<header><h3>${nomeE}</h3></header>`;
     ed.append(corpo);
     abitate = ed.querySelectorAll(".abitata").length;
     ed.querySelector("header").insertAdjacentHTML("beforeend",
       `<span class="conta">${abitate} nuclei</span>`);
-    main.append(ed);
+    gruppo(main, via).append(ed);
   }
 }
 disegna();
@@ -232,6 +262,17 @@ document.getElementById("filtro").oninput = (e) => {
   for (const c of document.querySelectorAll(".casa"))
     c.classList.toggle("spenta", q.length > 1 && !c.dataset.cerca.includes(q));
 };
+const avviso = document.getElementById("avviso");
+document.addEventListener("click", (e) => {
+  const cont = e.target.closest(".contatori i");
+  const casa = e.target.closest(".casa.abitata");
+  if (!casa) return;
+  avviso.textContent = cont
+    ? `Apre Trasferimenti: ${cont.dataset.va}`
+    : `Apre la scheda del nucleo ${casa.querySelector(".nome").textContent}`;
+  avviso.style.display = "block";
+  clearTimeout(avviso.t); avviso.t = setTimeout(() => (avviso.style.display = "none"), 2000);
+});
 const tip = document.getElementById("tip");
 document.addEventListener("mouseover", (e) => {
   const c = e.target.closest(".casa");
