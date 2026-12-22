@@ -69,6 +69,8 @@ body > svg:first-of-type { position: absolute; width: 0; height: 0; }
   font-size: 17px; }
 .riquadro > header img { height: 20px; max-width: 70px; object-fit: contain; }
 .riquadro > header .dx { margin-left: auto; }
+.riquadro > header { white-space: nowrap; }
+.riquadro > header .tenue { font-weight: 500; font-size: 14px; }
 .contatori { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 10px;
   border-bottom: 1px solid var(--riga); font-size: 15px; }
 .contatori span { display: inline-flex; align-items: center; gap: 3px; }
@@ -88,6 +90,8 @@ input.t { font: inherit; padding: 5px 7px; border: 1px solid var(--bordo);
 .gruppo > h4 .conta { margin-left: auto; font: 700 14px "IBM Plex Mono",
   monospace; color: var(--tenue); }
 .gruppo.attivo > h4 { background: var(--pacco-chiaro); }
+.num-consegna { color: var(--testo); font-size: 16px; font-weight: 600;
+  white-space: nowrap; padding-top: 5px; }
 .registrati { list-style: none; margin: 0; padding: 0; }
 .registrati li { display: grid; grid-template-columns: 26px 52px 1fr auto;
   gap: 8px; align-items: center; padding: 5px 10px;
@@ -238,7 +242,7 @@ button.piccolo { padding: 2px 8px; font-size: 14px; white-space: nowrap; }
 <div class="programma"><strong>ARGO</strong><span>Anagrafica</span>
 <span>Struttura</span><span class="su">Trasferimenti</span>
 <span>Registro</span></div>
-<p class="nota-mockup">Mockup K2 · solo disegno. Prova: cerca «rossi»,
+<p class="nota-mockup">Mockup K2 · solo disegno · termini del glossario D204. Prova: cerca «rossi»,
 «ferri» o «laura»; scegli eventualmente un componente; tocca più volte una
 misura: ogni tocco registra un pacco. Cambia corriere dopo il primo pacco
 per vedere l'avviso. «Termina sessione» chiude e riapre.</p>
@@ -252,14 +256,15 @@ per vedere l'avviso. «Termina sessione» chiude e riapre.</p>
       <header id="testaSessione"></header>
       <div class="contatori" id="contatori"></div>
       <div class="campi">
-        <label>Codice della consegna<input class="t" placeholder="facoltativo"></label>
+        <label>Numero della consegna<span id="numConsegna"
+          class="num-consegna" title="Automatico, per registro e ricerca (D205)"></span></label>
         <label>Colli attesi<input class="t" id="attesi" placeholder="facoltativo"
           inputmode="numeric"></label>
       </div>
       <div id="gruppi"></div>
     </section>
     <section class="riquadro restituire" id="restituire">
-      <header>Da restituire a questo corriere<span class="dx" id="nRest"></span></header>
+      <header>Da rendere a questo corriere<span class="dx" id="nRest"></span></header>
       <ul class="registrati" id="listaRest"></ul>
     </section>
   </div>
@@ -280,10 +285,12 @@ per vedere l'avviso. «Termina sessione» chiude e riapre.</p>
 </div>
 <ul class="legenda-m">
 <li><b>Corriere</b>: marchi della 0.22. Si cambia liberamente finché la
-sessione è vuota; dopo il primo pacco il cambio avvisa che tutti i pacchi
-della sessione passano al nuovo corriere.</li>
-<li><b>Sessione</b>: una per corriere; si apre al primo pacco; «Termina
-sessione» la chiude e ne apre un'altra. Codice e colli attesi facoltativi.</li>
+consegna è vuota; dopo il primo pacco il cambio avvisa che tutti i pacchi
+della consegna passano al nuovo corriere.</li>
+<li><b>Consegna</b>: una per corriere; si apre al primo pacco; «Termina
+sessione» la chiude e ne apre un'altra. Numero automatico della consegna
+(C142) con ora d'inizio, per registro e ricerca (D205); colli attesi
+facoltativi.</li>
 <li><b>Per chi</b>: si sceglie il nucleo; i componenti residenti compaiono
 come bottoni, scelta facoltativa. Cercando una persona si sceglie il suo
 nucleo con lei già indicata.</li>
@@ -291,9 +298,10 @@ nucleo con lei già indicata.</li>
 la lettera (D141). Ogni tocco registra subito un pacco nuovo, per lo stesso
 destinatario, finché non si cambia.</li>
 <li><b>Numero</b>: a ogni pacco nuovo il riquadro si accende arancione
-pieno e in un secondo torna chiaro; anche la riga nella sessione.</li>
+pieno e in un secondo torna chiaro; anche la riga nella consegna.</li>
 <li><b>Annulla</b> dell'ultimo pacco accanto al numero, finché non se ne
 registra un altro; dopo, «Rettifica» con motivo (D197).</li>
+<li><b>Da rendere</b>: i pacchi da rendere proprio a questo corriere, «Rendi» con motivo (D80, D204).</li>
 <li><b>Riepilogo</b>: pacchi raggruppati per nucleo, con contatori per
 nucleo, per misura e totale contro i colli attesi.</li>
 <li><b>Smista ora</b> se i pacchi sono pochi; altrimenti restano «da
@@ -344,7 +352,7 @@ const SCAFFALI = [["Scaffale A › Ripiano 1",false],["Scaffale A › Ripiano 2"
   ["Scaffale B › Ripiano 1",false],["Sotto la scala › Ingombranti",false],
   ["Scaffale A › Ripiano 3",true]];
 let corriere = 0, chiesto = null, nucleo = null, persona = null, cerca = "";
-let prossimo = 37, registrati = [], ultimo = null, lampo = false, timer = null;
+let consegne = 0, prossimo = 37, registrati = [], ultimo = null, lampo = false, timer = null;
 const restituire = [["M","P8","Gallo","giacenza scaduta"],
   ["S","P19","Neri","rifiutato"]];
 
@@ -365,7 +373,7 @@ function disegnaCorrieri() {
   const n = validi().length;
   $("#cambio").replaceChildren(h("div", { class: "cambio" },
     icona("avviso"),
-    h("span", {}, `La sessione ha già ${n} pacchi di ${CORRIERI[corriere]}. ` +
+    h("span", {}, `La consegna ha già ${n} pacchi di ${CORRIERI[corriere]}. ` +
       `Cambiando, tutti i ${n} pacchi passano a ${CORRIERI[chiesto]}.`),
     h("span", { class: "dx" },
       h("button", { class: "p piccolo primario", onclick: () => {
@@ -380,9 +388,10 @@ const validi = () => registrati.filter((r) => !r.rif);
 function disegnaSessione() {
   const v = validi();
   $("#testaSessione").replaceChildren(marchio(corriere),
-    `Sessione ${CORRIERI[corriere]}`,
+    `Consegna ${CORRIERI[corriere]}`,
     h("span", { class: "dx" }, h("button", { class: "p piccolo primario",
       onclick: termina }, "Termina sessione")));
+  $("#numConsegna").textContent = `C${142 + consegne} · dalle 08.02.15`;
   const att = Number($("#attesi").value || 0);
   const conta = TIPI.map(([m, ic]) => [m, ic, v.filter((r) => r.m === m).length])
     .filter((x) => x[2]);
@@ -400,7 +409,7 @@ function disegnaSessione() {
         h("span", { class: "conta" }, rr.filter((r) => !r.rif).length)),
       h("ul", { class: "registrati" }, ...rr.map(riga).reverse()));
   }).reverse() : [h("p", { class: "vuoto", style: "margin:0" },
-    "Nessun pacco: la sessione si apre al primo.")]));
+    "Nessun pacco: la consegna si apre al primo.")]));
   $("#restituire").style.display = restituire.length ? "" : "none";
   $("#nRest").textContent = restituire.length;
   $("#listaRest").replaceChildren(...restituire.map(([m, p, chi, mot], i) =>
@@ -408,8 +417,8 @@ function disegnaSessione() {
       h("span", { class: "numero" }, p),
       h("span", {}, chi, h("br"), h("span", { class: "dove" }, mot)),
       h("button", { class: "p piccolo", onclick: () => { restituire.splice(i, 1);
-        toast(`${p} restituito a ${CORRIERI[corriere]}.`); tutto(); } },
-        "Restituisci"))));
+        toast(`${p} reso a ${CORRIERI[corriere]}.`); tutto(); } },
+        "Rendi"))));
 }
 function riga(r) {
   return h("li", { class: (r.rif ? "rifiutato" : "") +
@@ -495,7 +504,7 @@ function disegnaEsito() {
           h("button", { class: "p piccolo", onclick: annulla },
             `Annulla ${r.p}`),
           h("span", { class: "tenue" }, `${stessi}° pacco per ${r.nucleo} ` +
-            "in questa sessione")),
+            "in questa consegna")),
         racc ? h("div", { class: "avviso-r" }, delega(r)) : "",
         racc ? h("div", { class: "campi-r" },
           h("input", { class: "t", placeholder: "Numero invio" }),
@@ -517,7 +526,8 @@ function termina() {
   const att = Number($("#attesi").value || 0), n = validi().length;
   if (att && att !== n &&
     !confirm(`Attesi ${att}, registrati ${n}. Terminare comunque?`)) return;
-  toast(`Sessione ${CORRIERI[corriere]} terminata: ${n} pacchi. Nuova sessione aperta.`);
+  toast(`Consegna C${142 + consegne} di ${CORRIERI[corriere]} terminata: ${n} pacchi. Nuova consegna aperta.`);
+  consegne++;
   registrati = []; ultimo = null; nucleo = null; persona = null; cerca = "";
   $("#attesi").value = ""; tutto();
 }
