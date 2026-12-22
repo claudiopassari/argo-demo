@@ -231,6 +231,11 @@ button.piccolo { padding: 2px 8px; font-size: 14px; white-space: nowrap; }
   font: 700 14px "IBM Plex Mono", monospace; }
 .ritiri .pp .misura { width: 18px; height: 18px; }
 .ritiri li > button { align-self: start; }
+.cerca-riga { display: flex; gap: 8px; }
+.cerca-riga .p { white-space: nowrap; }
+.corrieri.in-passo { padding: 8px 0 0; }
+.corrieri.resi { grid-template-columns: repeat(auto-fill, minmax(110px, 140px)); }
+.scelto img { height: 22px; max-width: 80px; object-fit: contain; }
 .ritiri li.annullato { color: var(--tenue); text-decoration: line-through; }
 </style>
 </head>
@@ -304,7 +309,7 @@ button.piccolo { padding: 2px 8px; font-size: 14px; white-space: nowrap; }
 Prova: cerca «rossi», «ferri», «marco» o «P31»; togli la spunta ai pacchi
 che non escono; scegli chi ritira; «Ritira». Con i bottoni qui sotto, lo stesso
 pannello come appare dalle schede (D203).</p>
-<div class="sotto"><button>Ricezione</button><button class="su">Ritiro</button>
+<div class="sotto"><button>Ricezione</button><button class="su">Ritiro</button><button>Reso</button>
 <button>Deposito</button></div>
 <div class="da"><span class="tenue">Stesso pannello, aperto da:</span>
   <button data-da="ritiro" class="su">Trasferimenti › Ritiro</button>
@@ -318,7 +323,7 @@ pannello come appare dalle schede (D203).</p>
   <section class="riquadro">
     <div id="esito"></div>
     <div class="passo" id="passoChi">
-      <h3>1 · Per chi: nucleo, persona o numero del pacco</h3>
+      <h3>1 · Per chi: nucleo, persona, numero del pacco o reso a un corriere</h3>
       <div id="dest"></div>
     </div>
     <div class="passo">
@@ -346,6 +351,7 @@ mai un blocco (D120, D123).</li>
 <li><b>Ritira</b>: registra subito (D76). L'ultimo ritiro si annulla senza
 domande finché non se ne registra un altro; dopo, «Ripristina in giacenza»
 con motivo (D203).</li>
+<li><b>Reso</b>: il pulsante accanto alla ricerca mostra solo i corrieri con resi in giacenza; scelto il corriere compaiono i suoi resi, spuntati, con numero e posto; ritira il corriere (D209).</li>
 <li><b>Dalle schede</b>: dalla scheda del nucleo come qui; dalla scheda
 della persona chi ritira è già lei, prima i pacchi suoi (D192, D203).</li>
 </ul>
@@ -406,14 +412,32 @@ let PACCHI = [
     posto: "Scaffale B › Ripiano 1", g: 3, c: 2 },
   { p: "P32", m: "S", nu: "Ferri", per: "Ferri Paolo", posto: "", g: 0, c: 1 },
   { p: "P3", m: "XL", nu: "Esposito", per: "Esposito Anna",
-    posto: "Sotto la scala › Ingombranti", g: 7, c: 5 }];
+    posto: "Sotto la scala › Ingombranti", g: 7, c: 5 },
+  { p: "P40", m: "S", nu: "Rossi Bianchi", per: "Rossi Marco", posto: "",
+    g: 0, c: 0, reso: 0, det: "codice del reso AMZ-R 55120" },
+  { p: "P26", m: "L", nu: "Ferri", per: "Ferri Paolo",
+    posto: "Sotto la scala › Ingombranti", g: 2, c: 0, reso: 0,
+    det: "codice del reso AMZ-R 55087" },
+  { p: "P23", m: "M", nu: "Gallo", per: "Gallo Pietro",
+    posto: "Scaffale B › Ripiano 1", g: 1, c: 4, reso: 4,
+    det: "codice del reso GLS 6620 1187 03" }];
 let ritiri = [
   { ora: "07.52", chi: "Greco Sara", nu: "Greco", pp: [["S","P22"],["M","P27"]] },
   { ora: "08.15", chi: "Neri Franco", nu: "Neri", pp: [["L","P9"]] }];
 let da = "ritiro", nucleo = null, cercato = null, cerca = "", fuori = new Set();
+let corr = null, mostraResi = false;
 let ritirante = null, scelto = false, cercaR = "", ultimo = null, timer = null;
 
-const delNucleo = () => PACCHI.filter((x) => nucleo && x.nu === nucleo.n);
+const delNucleo = () => corr != null
+  ? PACCHI.filter((x) => x.reso === corr)
+  : PACCHI.filter((x) => nucleo && x.nu === nucleo.n && x.reso == null);
+const conResi = () => [...new Set(PACCHI.filter((x) => x.reso != null)
+  .map((x) => x.reso))].sort((a, b) => a - b);
+const marchio = (i) => i < 9 ? h("img", { alt: "", src: LOGHI[i] }) : icona("piu");
+function scegliCorriere(i) {
+  corr = i; nucleo = null; cercato = null; fuori = new Set(); scelto = false;
+  mostraResi = false; tutto();
+}
 const usciti = () => delNucleo().filter((x) => !fuori.has(x.p));
 function ordina(a) {
   const prima = da === "persona" ? (x) => (x.per === "Rossi Marco" ? 0 : 1)
@@ -422,6 +446,7 @@ function ordina(a) {
     x.posto.localeCompare(y.posto) || x.p.localeCompare(y.p));
 }
 function proposto() {
+  if (corr != null) return CORRIERI[corr];
   if (da === "persona") return "Rossi Marco";
   const per = [...new Set(usciti().map((x) => x.per))];
   return per.length === 1 && per[0] ? per[0] : null;
@@ -431,6 +456,15 @@ function scegliNucleo(nu, p) {
   ritirante = null; cercaR = ""; tutto();
 }
 function disegnaDest() {
+  if (corr != null) {
+    $("#dest").replaceChildren(h("div", { class: "scelto" },
+      h("span", { class: "tipo", style: "background:var(--pacco)" }, "resi"),
+      marchio(corr), h("b", {}, CORRIERI[corr]),
+      h("span", { class: "tenue" }, "pacchi da rendere a questo corriere"),
+      h("button", { class: "p piccolo", style: "margin-left:auto",
+        onclick: () => { corr = null; tutto(); } }, "Cambia")));
+    return;
+  }
   if (nucleo) {
     $("#dest").replaceChildren(h("div", { class: "scelto" },
       h("span", { class: "tipo" }, "nucleo"), h("b", {}, nucleo.n),
@@ -455,7 +489,16 @@ function disegnaDest() {
     placeholder: "Cognome, nome, nucleo, interno, P31…", oninput: (e) => {
       cerca = e.target.value; disegnaDest();
       const i = $("#dest input"); i.focus(); i.setSelectionRange(99, 99); } });
-  $("#dest").replaceChildren(input, h("div", { class: "risultati" },
+  const nResi = (i) => PACCHI.filter((x) => x.reso === i).length;
+  const riga = h("div", { class: "cerca-riga" }, input,
+    h("button", { class: "p" + (mostraResi ? " primario" : ""),
+      "aria-pressed": mostraResi, onclick: () => { mostraResi = !mostraResi;
+        disegnaDest(); } }, `Reso · ${conResi().length} corrieri`));
+  const resi = mostraResi ? h("div", { class: "corrieri in-passo resi" },
+    ...conResi().map((i) => h("button", { class: "corriere",
+      onclick: () => scegliCorriere(i) }, marchio(i),
+      h("span", {}, `${CORRIERI[i]} · ${nResi(i)}`)))) : "";
+  $("#dest").replaceChildren(riga, resi, h("div", { class: "risultati" },
     ...trovati.map(([tipo, nome, sotto, fai]) => h("button",
       { class: "risultato", onclick: fai },
       h("span", { class: "tipo" + (tipo === "persona" ? " persona" : ""),
@@ -465,7 +508,7 @@ function disegnaDest() {
       "Nessun nucleo o pacco in giacenza.") : ""));
 }
 function disegnaPacchi() {
-  if (!nucleo) { $("#pacchi").replaceChildren(h("p", { class: "tenue",
+  if (!nucleo && corr == null) { $("#pacchi").replaceChildren(h("p", { class: "tenue",
     style: "margin:0" }, "I pacchi compaiono appena scegli per chi.")); return; }
   const tutti = ordina(delNucleo());
   if (!tutti.length) { $("#pacchi").replaceChildren(h("p", { class: "tenue",
@@ -486,7 +529,7 @@ function disegnaPacchi() {
           "aria-label": "Esce " + x.p, onclick: (e) => e.preventDefault() }),
         icona(IC[x.m], "misura"),
         h("span", { class: "numero" }, x.p),
-        h("span", {}, x.per || "tutto il nucleo",
+        h("span", {}, x.reso != null ? "da " + x.per : x.per || "tutto il nucleo",
           h("br"), h("span", { class: "det" }, NOMI[x.m] +
             (x.det ? " · " + x.det : ""))),
         h("span", { class: "posto" + (x.posto ? "" : " smistare") },
@@ -496,6 +539,9 @@ function disegnaPacchi() {
     })));
 }
 function disegnaRitirante() {
+  if (corr != null) { $("#ritirante").replaceChildren(h("div",
+    { class: "chi-ritira" }, h("button", { class: "su" }, CORRIERI[corr]),
+    h("span", { class: "tenue" }, "Ritira il corriere stesso."))); return; }
   if (!nucleo) { $("#ritirante").replaceChildren(); return; }
   const chi = scelto ? ritirante : proposto();
   const q = cercaR.toLowerCase().trim();
@@ -532,7 +578,7 @@ function avvisoAtti(chi) {
     "(solo avviso)").join(" · "));
 }
 function disegnaConferma() {
-  if (!nucleo) { $("#conferma").replaceChildren(); return; }
+  if (!nucleo && corr == null) { $("#conferma").replaceChildren(); return; }
   const n = usciti().length, chi = scelto ? ritirante : proposto();
   $("#conferma").replaceChildren(h("div", { class: "conferma" },
     h("button", { class: "p primario grande", disabled: n && chi ? false : "disabled",
@@ -544,12 +590,13 @@ function disegnaConferma() {
 }
 function ritira() {
   const pp = ordina(usciti()), chi = scelto ? ritirante : proposto();
-  ultimo = { ora: "08.41", chi, nu: nucleo.n, pp: pp.map((x) => [x.m, x.p]),
+  ultimo = { ora: "08.41", chi: corr != null ? chi + " (reso)" : chi,
+    nu: corr != null ? null : nucleo.n, pp: pp.map((x) => [x.m, x.p]),
     pacchi: pp };
   ritiri.push(ultimo);
   PACCHI = PACCHI.filter((x) => !pp.includes(x));
   if (da === "ritiro") { nucleo = null; cerca = ""; }
-  fuori = new Set(); scelto = false; ritirante = null; tutto();
+  corr = null; fuori = new Set(); scelto = false; ritirante = null; tutto();
 }
 function annulla() {
   PACCHI.push(...ultimo.pacchi); ritiri = ritiri.filter((r) => r !== ultimo);
@@ -561,7 +608,7 @@ function disegnaEsito() {
   if (!ultimo) { $("#esito").replaceChildren(); return; }
   $("#esito").replaceChildren(h("div", { class: "esito" },
     h("span", {}, h("b", {}, "Ritirati " + ultimo.pp.map((x) => x[1]).join(", ")),
-      ` da ${ultimo.chi} · nucleo ${ultimo.nu} · ${ultimo.ora}`),
+      ` da ${ultimo.chi}${ultimo.nu ? " · nucleo " + ultimo.nu : ""} · ${ultimo.ora}`),
     h("span", { class: "dx" }, h("button", { class: "p piccolo",
       onclick: annulla }, "Annulla"))));
 }
@@ -571,7 +618,7 @@ function disegnaRitiri() {
     h("li", { class: r.annullato ? "annullato" : "" },
       h("span", { class: "ora" }, r.ora),
       h("span", {}, h("b", {}, r.chi), h("span", { class: "tenue" },
-        " · nucleo " + r.nu), h("span", { class: "pp" },
+        r.nu ? " · nucleo " + r.nu : ""), h("span", { class: "pp" },
         ...r.pp.map(([m, p]) => h("span", {}, icona(IC[m], "misura"), p)))),
       r === ultimo ? h("button", { class: "p piccolo", onclick: annulla },
         "Annulla") : r.annullato ? "" : h("button", { class: "p piccolo",

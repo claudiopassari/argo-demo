@@ -246,7 +246,7 @@ button.piccolo { padding: 2px 8px; font-size: 14px; white-space: nowrap; }
 «ferri» o «laura»; scegli eventualmente un componente; tocca più volte una
 misura: ogni tocco registra un pacco. Cambia corriere dopo il primo pacco
 per vedere l'avviso. «Termina consegna» chiude e riapre.</p>
-<div class="sotto"><button class="su">Ricezione</button><button>Ritiro</button>
+<div class="sotto"><button class="su">Ricezione</button><button>Ritiro</button><button>Reso</button>
 <button>Deposito</button></div>
 <div class="corrieri" id="corrieri"></div>
 <div id="cambio"></div>
@@ -264,7 +264,7 @@ per vedere l'avviso. «Termina consegna» chiude e riapre.</p>
       <div id="gruppi"></div>
     </section>
     <section class="riquadro restituire" id="restituire">
-      <header>Da rendere a questo corriere<span class="dx" id="nRest"></span></header>
+      <header>Resi per questo corriere<span class="dx" id="nRest"></span></header>
       <ul class="registrati" id="listaRest"></ul>
     </section>
   </div>
@@ -301,7 +301,7 @@ destinatario, finché non si cambia.</li>
 pieno e in un secondo torna chiaro; anche la riga nella consegna.</li>
 <li><b>Annulla</b> dell'ultimo pacco accanto al numero, finché non se ne
 registra un altro; dopo, «Rettifica» con motivo (D197).</li>
-<li><b>Da rendere</b>: i pacchi da rendere proprio a questo corriere, «Rendi» con motivo (D80, D204).</li>
+<li><b>Resi per questo corriere</b>: il corriere che scarica può ritirarli subito, con «Ritira» (D209).</li>
 <li><b>Riepilogo</b>: pacchi raggruppati per nucleo, con contatori per
 nucleo, per misura e totale contro i colli attesi.</li>
 <li><b>Smista ora</b> se i pacchi sono pochi; altrimenti restano «da
@@ -417,8 +417,8 @@ function disegnaConsegna() {
       h("span", { class: "numero" }, p),
       h("span", {}, chi, h("br"), h("span", { class: "dove" }, mot)),
       h("button", { class: "p piccolo", onclick: () => { restituire.splice(i, 1);
-        toast(`${p} reso a ${CORRIERI[corriere]}.`); tutto(); } },
-        "Rendi"))));
+        toast(`${p} ritirato da ${CORRIERI[corriere]} (reso).`); tutto(); } },
+        "Ritira"))));
 }
 function riga(r) {
   return h("li", { class: (r.rif ? "rifiutato" : "") +
