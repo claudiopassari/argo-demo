@@ -245,7 +245,7 @@ button.piccolo { padding: 2px 8px; font-size: 14px; white-space: nowrap; }
 <p class="nota-mockup">Mockup K2 · solo disegno · termini del glossario D204. Prova: cerca «rossi»,
 «ferri» o «laura»; scegli eventualmente un componente; tocca più volte una
 misura: ogni tocco registra un pacco. Cambia corriere dopo il primo pacco
-per vedere l'avviso. «Termina sessione» chiude e riapre.</p>
+per vedere l'avviso. «Termina consegna» chiude e riapre.</p>
 <div class="sotto"><button class="su">Ricezione</button><button>Ritiro</button>
 <button>Deposito</button></div>
 <div class="corrieri" id="corrieri"></div>
@@ -253,7 +253,7 @@ per vedere l'avviso. «Termina sessione» chiude e riapre.</p>
 <div class="lavoro">
   <div>
     <section class="riquadro">
-      <header id="testaSessione"></header>
+      <header id="testaConsegna"></header>
       <div class="contatori" id="contatori"></div>
       <div class="campi">
         <label>Numero della consegna<span id="numConsegna"
@@ -288,7 +288,7 @@ per vedere l'avviso. «Termina sessione» chiude e riapre.</p>
 consegna è vuota; dopo il primo pacco il cambio avvisa che tutti i pacchi
 della consegna passano al nuovo corriere.</li>
 <li><b>Consegna</b>: una per corriere; si apre al primo pacco; «Termina
-sessione» la chiude e ne apre un'altra. Numero automatico della consegna
+consegna» la chiude e ne apre un'altra. Numero automatico della consegna
 (C142) con ora d'inizio, per registro e ricerca (D205); colli attesi
 facoltativi.</li>
 <li><b>Per chi</b>: si sceglie il nucleo; i componenti residenti compaiono
@@ -385,12 +385,12 @@ function disegnaCorrieri() {
 }
 const validi = () => registrati.filter((r) => !r.rif);
 
-function disegnaSessione() {
+function disegnaConsegna() {
   const v = validi();
-  $("#testaSessione").replaceChildren(marchio(corriere),
+  $("#testaConsegna").replaceChildren(marchio(corriere),
     `Consegna ${CORRIERI[corriere]}`,
     h("span", { class: "dx" }, h("button", { class: "p piccolo primario",
-      onclick: termina }, "Termina sessione")));
+      onclick: termina }, "Termina consegna")));
   $("#numConsegna").textContent = `C${142 + consegne} · dalle 08.02.15`;
   const att = Number($("#attesi").value || 0);
   const conta = TIPI.map(([m, ic]) => [m, ic, v.filter((r) => r.m === m).length])
@@ -540,9 +540,9 @@ $("#rifiuta").onclick = () => {
   if (!nucleo) return toast("Prima scegli per chi.");
   registrati.push({ m: "M", p: "", nucleo: nucleo.n, persona, rif: true });
   tutto(); };
-$("#attesi").oninput = () => disegnaSessione();
+$("#attesi").oninput = () => disegnaConsegna();
 function tutto() {
-  disegnaCorrieri(); disegnaSessione(); disegnaDest(); disegnaTipi();
+  disegnaCorrieri(); disegnaConsegna(); disegnaDest(); disegnaTipi();
   disegnaEsito();
 }
 tutto();
