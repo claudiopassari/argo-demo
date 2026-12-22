@@ -107,11 +107,7 @@ body > svg:first-of-type { position: absolute; width: 0; height: 0; }
 .pacco.attenzione { border-left-color: #e0a634; }
 .pacco.urgente { border-left-color: var(--urgente); }
 .pacco.sel { background: var(--azione-chiaro); border-color: var(--azione); }
-.misura {
-  display: grid; place-items: center; height: 24px; border-radius: 3px;
-  background: var(--pacco); color: #fff; font-weight: 700; font-size: 13px;
-}
-.misura.r { background: #fff; color: var(--pacco); border: 2px solid var(--pacco); }
+.misura { width: 24px; height: 24px; color: var(--pacco); }
 .numero { font: 700 17px "IBM Plex Mono", monospace; }
 .chi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .giorni { font-size: 13.5px; color: var(--tenue); }
@@ -321,8 +317,10 @@ function pacco(p) {
   const d = document.createElement("div");
   d.className = `pacco ${p.u}${selezionati.has(p.n) ? " sel" : ""}`;
   d.draggable = true; d.dataset.n = p.n;
-  const cl = p.m === "R" || p.m === "A" ? "misura r" : "misura";
-  d.innerHTML = `<span class="${cl}">${p.m}</span><span class="numero">P${p.n}</span>` +
+  const ic = { S: "pacco-s", M: "pacco-m", L: "pacco-l", XL: "pacco-xl",
+    R: "posta", A: "atto" }[p.m];
+  d.innerHTML = `<svg class="misura" aria-label="${p.m}"><use href="#i-${ic}"/></svg>` +
+    `<span class="numero">P${p.n}</span>` +
     `<span class="chi">${p.chi}</span><span class="giorni">${p.g ? p.g + " g" : "oggi"}</span>`;
   d.onclick = (e) => clicPacco(e, p.n);
   d.oncontextmenu = (e) => menuPacco(e, p.n);
